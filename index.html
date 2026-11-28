@@ -207,6 +207,9 @@ ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .isle small{font-size:.85rem;color:var(--muted);text-align:center}
 .mini.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .mini.t span{padding:8px 6px;font-size:.95rem;font-weight:600}
+.gsec{display:flex;flex-direction:column;gap:12px}
+.gsec+.gsec{margin-top:16px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;border-bottom:3px solid var(--line);padding-bottom:6px}
 </style>
 <style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 </head>
@@ -330,26 +333,31 @@ function header(){const p=P();
 
 /* ---------- schermen ---------- */
 function welcome(){const names=Object.keys(DB.players);
-  app.innerHTML=`<div class="hero"><div class="logo">Tafelrijk</div><p>Reis over tien eilanden en word de baas van alle tafels. In Taalland oefen je grammatica.</p></div>
+  app.innerHTML=`<div class="hero"><div class="logo">Tafelrijk</div><p>Reis door Rekenrijk en Taalland. Oefen de tafels en de grammatica en verzamel sterren.</p></div>
   ${names.length?`<div class="card players"><h2>Wie speelt er?</h2>${names.map(n=>`<button class="btn ghost" data-act="login" data-n="${esc(n)}">${DB.players[n].avatar} ${esc(n)}</button>`).join('')}</div>`:''}
   <div class="card players"><h2>${names.length?'Nieuwe speler':'Hoe heet je?'}</h2>
   <input type="text" id="nm" maxlength="14" placeholder="Jouw naam" autocomplete="off" aria-label="Jouw naam">
   <div class="avs" role="group" aria-label="Kies je held">${AVATARS.map(a=>`<button data-act="av" data-a="${a}" class="${a===S.av?'on':''}">${a}</button>`).join('')}</div>
   <button class="btn" data-act="newplayer">Aan de slag!</button></div>`}
 
-function home(){const p=P(),done=p.daily===today();
-  const next=ORDER.find(n=>unlocked(n)&&stars(n)<3);
-  app.innerHTML=header()+`
-  <section class="card daily"><div><h2>Dagmissie</h2><p>${done?'Gedaan voor vandaag! Je kunt nog een keer oefenen.':'Tien sommen die jij nog even moet oefenen. Elke dag een beetje werkt het best.'}</p></div>
-  <button class="btn" data-act="daily">${done?'Nog een keer':'Start'}</button></section>
-  <h2>Eilanden</h2>
-  <div class="isles">${ORDER.map(n=>{const u=unlocked(n);
-    return `<button class="isle ${u?'':'lock'}" style="--n:${n}" data-act="${u?'isle':'locked'}" data-n="${n}" aria-label="Tafel van ${n}${u?'':', nog dicht'}">
-    ${n===next?'<span class="tag">Hier ben je</span>':''}${mon(n)}<b>× ${n}</b>
-    <span class="starsrow">${u?stars$(stars(n)):'🔒'}</span></button>`}).join('')}</div>
-  <p class="muted">De volgorde loopt van makkelijk naar moeilijk. Haal een ster om het volgende eiland te openen.</p>
-  <h2>Taalland</h2>
-  <div class="isles"><button class="isle" style="--n:7.5" data-act="isle" data-n="taal" aria-label="Taalland, grammatica groep 7"><span class="tag">Nieuw</span>${mon('taal')}<b>Taal</b><small>Grammatica groep 7</small><span class="starsrow">${stars$(stars('taal'))}</span></button></div>`}
+/* Leerlijnen op de kaart. Een nieuwe leerlijn (bijvoorbeeld spelling groep 5) toevoeg je als object aan GROUPS:
+   naam, sub (vak en groep), icon, stars()/max voor de voortgang en html() met de eilanden. */
+const GROUPS=[
+  {id:'rekenrijk',naam:'Rekenrijk',sub:'Tafels groep 4',icon:'🔢',stars:()=>ORDER.reduce((t,n)=>t+stars(n),0),max:ORDER.length*3,
+   html(){const done=P().daily===today(),next=ORDER.find(n=>unlocked(n)&&stars(n)<3);
+    return `<section class="card daily"><div><h2>Dagmissie</h2><p>${done?'Gedaan voor vandaag! Je kunt nog een keer oefenen.':'Tien sommen die jij nog even moet oefenen. Elke dag een beetje werkt het best.'}</p></div>
+    <button class="btn" data-act="daily">${done?'Nog een keer':'Start'}</button></section>
+    <div class="isles">${ORDER.map(n=>{const u=unlocked(n);
+      return `<button class="isle ${u?'':'lock'}" style="--n:${n}" data-act="${u?'isle':'locked'}" data-n="${n}" aria-label="Tafel van ${n}${u?'':', nog dicht'}">
+      ${n===next?'<span class="tag">Hier ben je</span>':''}${mon(n)}<b>× ${n}</b>
+      <span class="starsrow">${u?stars$(stars(n)):'🔒'}</span></button>`}).join('')}</div>
+    <p class="muted">De volgorde loopt van makkelijk naar moeilijk. Haal een ster om het volgende eiland te openen.</p>`}},
+  {id:'taalland',naam:'Taalland',sub:'Grammatica groep 7',icon:'🦉',stars:()=>stars('taal'),max:3,
+   html(){return `<div class="isles"><button class="isle" style="--n:7.5" data-act="isle" data-n="taal" aria-label="Taalland, grammatica groep 7">${mon('taal')}<b>Taal</b><small>Grammatica groep 7</small><span class="starsrow">${stars$(stars('taal'))}</span></button></div>`}}
+];
+function home(){
+  app.innerHTML=header()+GROUPS.map(g=>`<section class="gsec" aria-labelledby="g-${g.id}"><div class="gh"><h2 id="g-${g.id}">${g.icon} ${g.naam}</h2>
+  <span class="muted">${g.sub} · ${g.stars()} van ${g.max} ⭐</span></div>${g.html()}</section>`).join('')}
 
 function isle(){const n=S.n,t=tbl(n),s=t.stars;
   const steps=[{id:'ontdek',t:'Ontdek',d:'Zie hoe de tafel werkt',ico:'🔍',open:true,done:t.ontdek},
@@ -475,8 +483,8 @@ function parents(){const p=P();
     const c=!f||!f.seen?'':f.box===0?'b0s':'b'+f.box;return `<span class="${c}" title="${a}×${b}">${a*b}</span>`}).join('')).join('');
   const seen=Object.values(p.facts).filter(f=>f.seen),ok=seen.reduce((s,f)=>s+f.ok,0),tot=seen.reduce((s,f)=>s+f.seen,0);
   app.innerHTML=header()+`<button class="btn ghost" data-act="home" style="align-self:flex-start">← Kaart</button>
-  <div class="card"><h2>Voortgang van ${esc(p.name)}</h2>
-  <p class="muted" style="margin:6px 0 12px">${tot?`${Math.round(ok/tot*100)}% goed van ${tot} gemaakte sommen. `:'Nog geen sommen gemaakt. '}Kleur toont hoe vlot de som zit.</p>
+  <div class="card"><h2>Rekenrijk · tafels groep 4</h2>
+  <p class="muted" style="margin:6px 0 12px">${esc(p.name)}: ${tot?`${Math.round(ok/tot*100)}% goed van ${tot} gemaakte sommen. `:'Nog geen sommen gemaakt. '}Kleur toont hoe vlot de som zit.</p>
   <div class="heat"><span class="h"></span>${[1,2,3,4,5,6,7,8,9,10].map(b=>`<span class="h">${b}</span>`).join('')}${rows}</div>
   <div class="legend" style="margin-top:10px"><span>Nog niet geoefend</span><span class="b0s">Moeilijk</span><span class="b1">Begint te landen</span><span class="b2">Bijna</span><span class="b3">Goed</span><span class="b4">Automatisch</span></div></div>
   ${taalStats()}
@@ -599,7 +607,7 @@ const rec=(c,ok)=>{const k=sk()[c]||(sk()[c]={ok:0,seen:0});k.seen++;if(ok)k.ok+
 const wcat=c=>{const k=sk()[c],acc=k&&k.seen?k.ok/k.seen:.5;return 1+2*(1-acc)};
 function skillCls(c){const k=sk()[c];if(!k||!k.seen)return '';const a=k.ok/k.seen;return a<.5?'b0s':a<.7?'b1':a<.85?'b2':a<.95?'b3':'b4'}
 function skillChips(){return `<div class="mini t">${CATORD.map(c=>{const k=sk()[c];return `<span class="${skillCls(c)}">${CATS[c].n}${k&&k.seen?` ${Math.round(k.ok/k.seen*100)}%`:''}</span>`}).join('')}</div>`}
-function taalStats(){return `<div class="card"><h3>Taalland (grammatica groep 7)</h3><p class="muted" style="margin:6px 0 10px">Percentage goed per onderdeel.</p>${skillChips()}</div>`}
+function taalStats(){return `<div class="card"><h2>Taalland · grammatica groep 7</h2><p class="muted" style="margin:6px 0 10px">Percentage goed per onderdeel.</p>${skillChips()}</div>`}
 
 /* ---------- vragen ---------- */
 const tapCands=cats=>{const c=[];SENT.forEach((x,si)=>cats.forEach(cat=>{const a=x.A[cat];if(a&&a.length&&a.length<=4)c.push({si,cat})}));return c};
