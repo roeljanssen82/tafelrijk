@@ -207,12 +207,21 @@ ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .isle small{font-size:.85rem;color:var(--muted);text-align:center}
 .mini.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .mini.t span{padding:8px 6px;font-size:.95rem;font-weight:600}
-.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .gtab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;border:3px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-display);min-height:44px;cursor:pointer}
 .gtab .gi{font-size:1.8rem;line-height:1}
 .gtab b{font-size:1.25rem}
 .gtab small{font-size:.85rem;color:var(--muted);font-family:var(--f-body);font-weight:700}
 .gtab.on{border-color:var(--accent);box-shadow:0 4px 0 var(--accent-edge);background:var(--bg)}
+.opt.sel{background:var(--gold);color:#18264a;border:3px solid #18264a;font-weight:800}
+.ctext{text-align:left;gap:6px}
+.ctext h3{font-size:1.3rem;margin-bottom:6px}
+.ctext p{margin:0 0 8px;line-height:1.55;font-size:1.05rem}
+.cq{text-align:left}
+.cq table{margin:10px 0}
+.cnav{justify-content:space-between;width:100%}
+.rev{border-top:2px solid var(--line);padding:10px 0;display:grid;gap:6px;text-align:left}
+.drow{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid var(--line);padding:6px 0;text-align:left}
 .gsec{display:flex;flex-direction:column;gap:12px}
 .gsec+.gsec{margin-top:16px}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;border-bottom:3px solid var(--line);padding-bottom:6px}
@@ -338,7 +347,7 @@ let S={screen:DB.players[DB.cur]?'home':'welcome',av:AVATARS[0]},G=null,L=null;
 function go(screen,extra){S=Object.assign({},S,{screen},extra||{});render()}
 function render(){clearTimers();window.scrollTo(0,0);
   if(!P()&&S.screen!=='welcome')S.screen='welcome';
-  ({welcome,home,isle,lesson,game,result,album,parents,taalisle,tles,tgame,wisle,wles,wgame,visle,vles}[S.screen])()}
+  ({welcome,home,isle,lesson,game,result,album,parents,taalisle,tles,tgame,wisle,wles,wgame,visle,vles,ctoets,cres}[S.screen])()}
 function header(){const p=P();
   return `<header class="top"><button class="who" data-act="home"><span class="av">${p.avatar}</span>${esc(p.name)}</button>
   <div class="chips"><span class="chip" title="Munten">🪙 ${p.coins}</span><span class="chip" title="Dagen op rij">🔥 ${liveStreak()}</span>
@@ -371,8 +380,13 @@ const GROUPS=[
     <button class="isle" style="--n:4.5" data-act="isle" data-n="ww" aria-label="Werkwoorden, tegenwoordige en verleden tijd">${mon('ww')}<b>Werkwoorden</b><small>d, t en dt</small><span class="starsrow">${stars$(stars('ww'))}</span></button>
     <button class="isle" style="--n:2.5" data-act="isle" data-n="vd" aria-label="Voltooide tijd, gewerkt en is verhuisd">${mon('vd')}<b>Voltooid</b><small>gewerkt, is verhuisd</small><span class="starsrow">${stars$(stars('vd'))}</span></button></div>`}}
 ];
+GROUPS.push({id:'cito',naam:'Cito-oefentoets',sub:'Midden groep 7',icon:'📝',stars:()=>CPARTS.filter(p=>cRes(p.id)).length,max:5,
+  label:()=>CPARTS.filter(p=>cRes(p.id)).length+' van '+CPARTS.length+' gemaakt',
+  html(){return `<div class="card"><p>Oefentoetsen in de stijl van de Cito-toetsen midden groep 7. Je krijgt geen uitleg tijdens de toets. Na afloop zie je wat goed was en waarom.</p>
+    <p class="muted" style="margin-top:8px">Alle vragen zijn zelf geschreven. Het zijn geen echte Cito-opgaven en de score is niet de officiële Cito-score. Sommige onderdelen van de echte toetsen, zoals technisch lezen en begrijpend luisteren, kunnen hier niet.</p></div>
+    <div class="steps">${CPARTS.map(p=>{const r=cRes(p.id);return `<button class="step ${r?'done':''}" data-act="cstart" data-p="${p.id}"><span class="ico">${p.ico}</span><b>${p.t}</b><span class="muted">${p.d} · ${p.n} vragen${r?` · laatst ${r.last.s}/${r.last.m}`:''}</span><span>${r?'✅':''}</span></button>`}).join('')}</div>`}});
 function home(){const cur=GROUPS.find(g=>g.id===DB.grp)||GROUPS[0];
-  app.innerHTML=header()+`<nav class="gtabs" aria-label="Kies een leerlijn">${GROUPS.map(g=>`<button class="gtab ${g===cur?'on':''}" data-act="grp" data-g="${g.id}" aria-pressed="${g===cur}"><span class="gi" aria-hidden="true">${g.icon}</span><b>${g.naam}</b><small>${g.sub}</small><span class="muted">${g.stars()} van ${g.max} ⭐</span></button>`).join('')}</nav>
+  app.innerHTML=header()+`<nav class="gtabs" aria-label="Kies een leerlijn">${GROUPS.map(g=>`<button class="gtab ${g===cur?'on':''}" data-act="grp" data-g="${g.id}" aria-pressed="${g===cur}"><span class="gi" aria-hidden="true">${g.icon}</span><b>${g.naam}</b><small>${g.sub}</small><span class="muted">${g.label?g.label():g.stars()+' van '+g.max+' ⭐'}</span></button>`).join('')}</nav>
   <section class="gsec" aria-labelledby="g-${cur.id}"><div class="gh"><h2 id="g-${cur.id}">${cur.icon} ${cur.naam}</h2><span class="muted">${cur.sub}</span></div>${cur.html()}</section>`}
 
 function isle(){const n=S.n,t=tbl(n),s=t.stars;
@@ -506,6 +520,7 @@ function parents(){const p=P();
   ${taalStats()}
   ${wwStats()}
   ${vdStats()}
+  ${citoStats()}
   <div class="card"><h3>Instellingen</h3><div class="row" style="margin-top:10px">
   <button class="btn ghost" data-act="unlock">${DB.unlockAll?'Eilanden weer op volgorde':'Alle eilanden openen'}</button>
   <button class="btn ghost" data-act="switch">Andere speler</button>
@@ -520,7 +535,8 @@ function parents(){const p=P();
   <li><b>Tempo zonder stress.</b> Flitsen geeft 10 seconden per som. Snel goed levert extra munten op, fouten kosten geen munten.</li>
   <li><b>Taalland (groep 7).</b> Woordsoorten en zinsdelen oefen je door woorden in een zin aan te tikken. Na een fout wordt het goede antwoord in de zin gemarkeerd, met een korte truc. De toets mengt alles, inclusief hoofdletters en leestekens.</li>
   <li><b>Werkwoorden (groep 7).</b> Eerst de stam, dan de tegenwoordige tijd (met d, t en dt) en daarna de verleden tijd met ’t kofschip. De eerste vragen zijn meerkeuze, daarna typt het kind het werkwoord zelf. Bij een fout volgt de uitleg stap voor stap.</li>
-  <li><b>Voltooide tijd (groep 7 en 8).</b> Het voltooid deelwoord met ge- en ’t kofschip, hebben of zijn, en de voltooid tegenwoordige en voltooid verleden tijd (heb gewerkt, had gewerkt, is verhuisd, was verhuisd). Eerst deelwoorden, dan beide tijden, dan een toets waarin het kind alles typt.</li></ul></div>`}
+  <li><b>Voltooide tijd (groep 7 en 8).</b> Het voltooid deelwoord met ge- en ’t kofschip, hebben of zijn, en de voltooid tegenwoordige en voltooid verleden tijd (heb gewerkt, had gewerkt, is verhuisd, was verhuisd). Eerst deelwoorden, dan beide tijden, dan een toets waarin het kind alles typt.</li>
+  <li><b>Cito-oefentoets (midden groep 7).</b> Vijf onderdelen met eigen vragen in de stijl van de toets: rekenen-wiskunde, spelling, spelling werkwoorden, begrijpend lezen en woordenschat. Geen uitleg tijdens de toets, wel een nabespreking. Het zijn geen echte Cito-opgaven en de score is niet de officiële Cito-score.</li></ul></div>`}
 
 /* ---------- Taalland: grammatica groep 7 ---------- */
 MON.taal='🦉';
@@ -1023,7 +1039,7 @@ const ACT={
   snd(){DB.sound=!DB.sound;save();render()},
   unlock(){DB.unlockAll=!DB.unlockAll;save();parents()},
   switch(){DB.cur=null;save();go('welcome')},
-  reset(d,b){if(b.dataset.sure){const p=P();p.coins=0;p.streak=0;p.last='';p.daily='';p.stickers=[];p.tables={};p.facts={};p.skills={};save();go('home')}
+  reset(d,b){if(b.dataset.sure){const p=P();p.coins=0;p.streak=0;p.last='';p.daily='';p.stickers=[];p.tables={};p.facts={};p.skills={};p.cito={};save();go('home')}
     else{b.dataset.sure='1';b.textContent='Zeker weten? Tik nogmaals'}}
 };
 /* acties Taalland */
@@ -1063,6 +1079,297 @@ Object.assign(ACT,{
 document.addEventListener('keydown',e=>{if(S.screen!=='wgame'||!G||e.key!=='Enter')return;
   if(!G.wait){const a=document.activeElement;if(a&&a.id==='wans'&&$('#wans2'))$('#wans2').focus();else if(a&&(a.id==='wans'||a.id==='wans2'))wwcheck()}
   else if($('[data-act=wwnext]'))wwnext()});
+/* ---------- Cito-oefentoets midden groep 7: eigen oefenvragen in de stijl van de toets (geen echte Cito-opgaven) ---------- */
+const ri=(a,b)=>a+rnd(b-a+1);
+const nl=n=>{const s=String(Math.round(n*1000)/1000),p=s.split('.'),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return p[1]?i+','+p[1]:i};
+const eur=n=>'€ '+(Math.round(n*100)/100).toFixed(2).replace('.',',');
+const R1='Getallen en bewerkingen',R2='Breuken, procenten en verhoudingen',R3='Meten en meetkunde',R4='Verbanden';
+const it=(q,ans,dom,uitleg,x)=>Object.assign({kind:'num',q,ans,dom,uitleg},x||{});
+const mcq=(q,ok,bad,dom,uitleg,x)=>Object.assign({kind:'mc',q,ans:ok,opts:shuffle([ok].concat(bad)),dom,uitleg},x||{});
+const two=n=>String(n).padStart(2,'0');
+const hhmm=m=>two(Math.floor(m/60))+'.'+two(m%60);
+
+/* ---------- Rekenen-Wiskunde: opgaven worden telkens met nieuwe getallen gemaakt ---------- */
+const GEN={
+ add(){const a=ri(1200,9800),b=ri(1200,9800);return it(`${nl(a)} + ${nl(b)} = …`,a+b,R1,`${nl(a)} + ${nl(b)} = ${nl(a+b)}`)},
+ sub(){const a=ri(5000,9999),b=ri(1000,a-500);return it(`${nl(a)} − ${nl(b)} = …`,a-b,R1,`${nl(a)} − ${nl(b)} = ${nl(a-b)}`)},
+ mul1(){const a=ri(12,98),b=ri(3,9);return it(`${a} × ${b} = …`,a*b,R1,`${a} × ${b} = ${a*b}. Splits: ${Math.floor(a/10)*10} × ${b} + ${a%10} × ${b}.`)},
+ mul2(){const a=ri(12,29),b=ri(12,29);return it(`${a} × ${b} = …`,a*b,R1,`${a} × ${b} = ${a*b}. Splits: ${a} × 10 + ${a} × ${b-10}.`)},
+ div1(){const b=ri(3,9),c=ri(12,99);return it(`${b*c} : ${b} = …`,c,R1,`${b*c} : ${b} = ${c}, want ${c} × ${b} = ${b*c}.`)},
+ div2(){const b=ri(12,25),c=ri(12,30);return it(`${b*c} : ${b} = …`,c,R1,`${b*c} : ${b} = ${c}, want ${c} × ${b} = ${b*c}.`)},
+ multen(){const a=ri(2,9)*10,b=ri(2,9)*100;return it(`${a} × ${nl(b)} = …`,a*b,R1,`Reken ${a/10} × ${b/100} = ${a*b/1000} en zet er drie nullen achter.`)},
+ decadd(){const a=ri(11,99)/10,b=ri(101,499)/100,s=Math.round((a+b)*100)/100;return it(`${nl(a)} + ${nl(b)} = …`,s,R1,`Zet de komma’s onder elkaar: ${nl(a)} + ${nl(b)} = ${nl(s)}.`)},
+ decsub(){const a=ri(60,99)/10,b=ri(101,499)/100,s=Math.round((a-b)*100)/100;return it(`${nl(a)} − ${nl(b)} = …`,s,R1,`Zet de komma’s onder elkaar: ${nl(a)} − ${nl(b)} = ${nl(s)}.`)},
+ decmul(){const a=ri(11,99)/10,b=ri(2,9),s=Math.round(a*b*10)/10;return it(`${nl(a)} × ${b} = …`,s,R1,`${nl(a)} × ${b} = ${nl(s)}.`)},
+ breukvan(){const d=pick([2,3,4,5,8,10]),n=ri(1,d-1),k=d*ri(2,9);return it(`Hoeveel is ${n}/${d} van ${k}?`,k/d*n,R2,`Eerst ${k} : ${d} = ${k/d}. Dan ${n} × ${k/d} = ${k/d*n}.`)},
+ percent(){const p=pick([10,20,25,50,75]),b=ri(2,10)*40;return it(`Hoeveel is ${p}% van ${b}?`,b*p/100,R2,`${p}% van ${b} is ${b*p/100}.`)},
+ breukcmp(){const F=[[1,2],[2,3],[3,4],[3,5],[5,8],[7,10],[4,5],[5,6],[2,5],[3,8]],s=shuffle(F),c=[],seen=new Set();
+   s.forEach(f=>{const v=f[0]/f[1];if(c.length<3&&!seen.has(v)){seen.add(v);c.push(f)}});
+   const best=c.reduce((m,f)=>f[0]/f[1]>m[0]/m[1]?f:m),L=f=>f[0]+'/'+f[1];
+   return mcq('Welke breuk is het grootst?',L(best),c.filter(f=>f!==best).map(L),R2,`Maak er kommagetallen van: ${c.map(f=>`${L(f)} = ${nl(Math.round(f[0]/f[1]*1000)/1000)}`).join(', ')}.`)},
+ breukdec(){const T=[[1,2,'0,5'],[1,4,'0,25'],[3,4,'0,75'],[1,5,'0,2'],[1,10,'0,1'],[3,10,'0,3'],[2,5,'0,4'],[1,8,'0,125']],t=pick(T),bad=shuffle(T.filter(x=>x[2]!==t[2]).map(x=>x[2])).slice(0,3);
+   return mcq(`${t[0]}/${t[1]} is hetzelfde als …`,t[2],bad,R2,`${t[0]} : ${t[1]} = ${t[2]}.`)},
+ afronden(){let n;do{n=ri(1234,9876)}while(n%100===50);const pl=pick([[10,'tientallen'],[100,'honderdtallen'],[1000,'duizendtallen']]);
+   if(pl[0]===10&&n%10===5)n++;const a=Math.round(n/pl[0])*pl[0];return it(`Rond ${nl(n)} af op ${pl[1]}.`,a,R1,`${nl(n)} afgerond op ${pl[1]} is ${nl(a)}.`)},
+ kleinst(){const D=[0.45,0.5,0.405,0.54,0.054,0.4,0.504,0.045],c=shuffle(D).slice(0,4),m=Math.min.apply(null,c);
+   return mcq('Welk getal is het kleinst?',nl(m),c.filter(x=>x!==m).map(nl),R1,`Zet ze onder elkaar met evenveel cijfers achter de komma: ${c.slice().sort((a,b)=>a-b).map(x=>nl(x)).join(' < ')}.`)},
+ waarde(){const d=ri(2,9),pos=pick([1000,100,10]),dg=[0,0,0,0].map(()=>pick([1,3,4,5,6,8].filter(x=>x!==d)));
+   const idx=pos===1000?0:pos===100?1:2;dg[idx]=d;const n=dg.reduce((s,x)=>s*10+x,0);
+   return it(`Wat is de waarde van het cijfer ${d} in het getal ${nl(n)}?`,d*pos,R1,`Het cijfer ${d} staat op de plaats van de ${pos===1000?'duizendtallen':pos===100?'honderdtallen':'tientallen'}, dus de waarde is ${nl(d*pos)}.`)},
+ prijs(){const u=ri(4,19)*5,k1=ri(2,4),k2=ri(5,9);return it(`${k1} pakken sap kosten ${eur(u*k1/100)}. Hoeveel kosten ${k2} pakken? Schrijf het bedrag in euro’s.`,u*k2/100,R2,`Eén pak kost ${eur(u/100)}. ${k2} pakken: ${k2} × ${eur(u/100)} = ${eur(u*k2/100)}.`)},
+ schaal(){const k=ri(2,9),c=ri(3,9);return it(`Op een kaart is 1 cm in het echt ${k} km. Hoeveel km is ${c} cm op de kaart in het echt?`,k*c,R2,`${c} × ${k} = ${k*c} km.`)},
+ recept(){const u=ri(2,6)*5,k=ri(6,10);return it(`Voor 4 personen heb je ${u*4} gram rijst nodig. Hoeveel gram heb je nodig voor ${k} personen?`,u*k,R2,`Per persoon: ${u*4} : 4 = ${u} gram. Voor ${k} personen: ${k} × ${u} = ${u*k} gram.`)},
+ korting(){const p=ri(4,20)*20,c=pick([10,25,50]);return it(`Een fiets kost ${eur(p)}. Er is ${c}% korting. Hoeveel euro betaal je?`,p*(100-c)/100,R2,`${c}% van ${p} is ${p*c/100}. ${p} − ${p*c/100} = ${p*(100-c)/100}.`)},
+ gem(){let a;do{a=[0,0,0,0].map(()=>ri(5,9))}while(a.reduce((s,x)=>s+x,0)%4);
+   return it(`Sam haalt voor vier toetsen een ${a.join(', een ')}. Wat is zijn gemiddelde cijfer?`,a.reduce((s,x)=>s+x,0)/4,R2,`Tel op: ${a.join(' + ')} = ${a.reduce((s,x)=>s+x,0)}. Deel door 4: ${a.reduce((s,x)=>s+x,0)/4}.`)},
+ wissel(){const a=ri(2,4),p1=ri(110,160)/100,p2=ri(150,290)/100,t=Math.round((a*p1+p2)*100)/100,g=Math.round((10-t)*100)/100;
+   return it(`Lisa koopt ${a} schriften van ${eur(p1)} en een pen van ${eur(p2)}. Ze betaalt met een briefje van € 10. Hoeveel euro krijgt ze terug?`,g,R1,`${a} × ${eur(p1)} = ${eur(a*p1)}. Samen met de pen: ${eur(t)}. € 10 − ${eur(t)} = ${eur(g)}.`)},
+ snel(){const v=pick([60,80,90,120]),t=pick([1.5,2.5,3]);return it(`Een trein rijdt ${v} km per uur. Hoeveel km rijdt de trein in ${nl(t)} uur?`,v*t,R2,`${v} × ${nl(t)} = ${nl(v*t)} km.`)},
+ verdelen(){const k=ri(8,15),c=ri(9,18);return it(`Juf heeft ${k*c} stickers. Ze verdeelt ze eerlijk over ${k} kinderen. Hoeveel stickers krijgt elk kind?`,c,R1,`${k*c} : ${k} = ${c}.`)},
+ tweestaps(){const p=pick([48,52,56]),b=ri(5,9),l=ri(8,20);return it(`Een bus heeft ${p} plaatsen. Er gaan ${b} volle bussen naar het museum. Daarna blijven ${l} kinderen op school achter. Hoeveel kinderen zijn er in totaal?`,p*b+l,R1,`${b} × ${p} = ${p*b}. Dan ${p*b} + ${l} = ${p*b+l}.`)},
+ tickets(){const g=ri(9,15),p=pick([450,650,750,850]);return it(`Een kaartje voor de dierentuin kost ${eur(p/100)}. Een groep van ${g} kinderen koopt kaartjes. Hoeveel euro kost dat samen?`,g*p/100,R1,`${g} × ${eur(p/100)} = ${eur(g*p/100)}.`)},
+ lengte(){const o=pick([['km','m',1000],['m','cm',100],['cm','mm',10]]),x=pick([2.5,3.2,0.8,4.5,1.2]);
+   return it(`${nl(x)} ${o[0]} = … ${o[1]}`,Math.round(x*o[2]*100)/100,R3,`1 ${o[0]} = ${nl(o[2])} ${o[1]}. ${nl(x)} × ${nl(o[2])} = ${nl(x*o[2])}.`)},
+ gewicht(){const x=pick([2.5,3.5,0.75,1.2,4.2]);return it(`${nl(x)} kg = … gram`,x*1000,R3,`1 kg = 1.000 gram. ${nl(x)} × 1.000 = ${nl(x*1000)}.`)},
+ inhoud(){const x=pick([2.5,0.75,1.5,3.2]);return it(`${nl(x)} liter = … ml`,x*1000,R3,`1 liter = 1.000 ml. ${nl(x)} × 1.000 = ${nl(x*1000)}.`)},
+ tijd(){const s=ri(8,17)*60+ri(0,11)*5,d=ri(1,3)*60+ri(1,11)*5,e=s+d;
+   return it(`De film begint om ${hhmm(s)} uur en duurt ${Math.floor(d/60)} uur en ${d%60} minuten. Hoe laat is de film afgelopen? Schrijf zo: 15.40`,hhmm(e),R3,`${hhmm(s)} + ${Math.floor(d/60)} uur = ${hhmm(s+Math.floor(d/60)*60)}. Dan nog ${d%60} minuten erbij: ${hhmm(e)}.`,{kind:'txt',cmp:'tijd'})},
+ omtrek(){const a=ri(8,20),b=ri(4,a-1);return it(`Een rechthoekige tuin is ${a} m lang en ${b} m breed. Hoe groot is de omtrek in meter?`,2*(a+b),R3,`Omtrek: 2 × (${a} + ${b}) = ${2*(a+b)} m.`)},
+ opp(){const a=ri(8,20),b=ri(4,a-1);return it(`Een rechthoek is ${a} cm lang en ${b} cm breed. Hoe groot is de oppervlakte in cm²?`,a*b,R3,`Oppervlakte: ${a} × ${b} = ${a*b} cm².`)},
+ inh3(){const a=ri(3,8),b=ri(3,6),c=ri(2,5);return it(`Een doos is ${a} cm lang, ${b} cm breed en ${c} cm hoog. Wat is de inhoud in cm³?`,a*b*c,R3,`Inhoud: ${a} × ${b} × ${c} = ${a*b*c} cm³.`)},
+ tabelmax(){const days=['maandag','dinsdag','woensdag','donderdag','vrijdag'],t=[];while(t.length<5){const x=ri(6,18);if(!t.includes(x))t.push(x)}
+   const m=Math.max.apply(null,t),d=days[t.indexOf(m)];
+   return mcq(`In de tabel staat de middagtemperatuur.<table class="wt"><tr><th>dag</th>${days.map(x=>`<th>${x.slice(0,2)}</th>`).join('')}</tr><tr><td>°C</td>${t.map(x=>`<td>${x}</td>`).join('')}</tr></table>Op welke dag was het het warmst?`,d,days.filter(x=>x!==d).slice(0,3),R4,`Het hoogste getal is ${m}. Dat is op ${d}.`)},
+ tabelverschil(){const days=['maandag','dinsdag','woensdag','donderdag','vrijdag'],t=[];while(t.length<5){const x=ri(6,18);if(!t.includes(x))t.push(x)}
+   const mx=Math.max.apply(null,t),mn=Math.min.apply(null,t);
+   return it(`In de tabel staat de middagtemperatuur.<table class="wt"><tr><th>dag</th>${days.map(x=>`<th>${x.slice(0,2)}</th>`).join('')}</tr><tr><td>°C</td>${t.map(x=>`<td>${x}</td>`).join('')}</tr></table>Hoeveel graden is het verschil tussen de warmste en de koudste dag?`,mx-mn,R4,`Warmste dag: ${mx}. Koudste dag: ${mn}. ${mx} − ${mn} = ${mx-mn}.`)},
+ reeks(){const k=pick([0,1,2]);let s,st,ans;
+   if(k===0){const a=ri(3,12),d=ri(3,9);s=[0,1,2,3].map(i=>a+d*i);ans=a+d*4;st=`Er komt steeds ${d} bij.`}
+   else if(k===1){const a=ri(2,5),m=pick([2,3]);s=[0,1,2,3].map(i=>a*Math.pow(m,i));ans=a*Math.pow(m,4);st=`Elk getal wordt ${m} keer zo groot.`}
+   else{const a=ri(60,90),d=ri(4,9);s=[0,1,2,3].map(i=>a-d*i);ans=a-d*4;st=`Er gaat steeds ${d} af.`}
+   return it(`Welk getal komt er achter? ${s.join(', ')}, …`,ans,R4,`${st} Het volgende getal is ${ans}.`)},
+ tarief(){const u=ri(2,9)*50,k=ri(5,8);return it(`In de tabel staat wat kaartjes voor de kermis kosten.<table class="wt"><tr><th>aantal</th><td>1</td><td>2</td><td>3</td></tr><tr><th>prijs</th><td>${eur(u/100)}</td><td>${eur(2*u/100)}</td><td>${eur(3*u/100)}</td></tr></table>Hoeveel euro kosten ${k} kaartjes?`,k*u/100,R4,`Eén kaartje kost ${eur(u/100)}. ${k} × ${eur(u/100)} = ${eur(k*u/100)}.`)}
+};
+const GENPOOL='add add sub sub mul1 mul1 mul2 mul2 div1 div1 div2 multen decadd decsub decmul breukvan breukvan percent percent breukcmp breukdec afronden kleinst waarde prijs prijs schaal recept korting gem wissel wissel snel verdelen tweestaps tweestaps tickets lengte lengte gewicht inhoud tijd tijd omtrek opp opp inh3 tabelmax tabelverschil reeks reeks tarief'.split(' ');
+function cRek(){const out=[],seen=new Set();let g=0;const pool=shuffle(GENPOOL);
+  while(out.length<40&&g++<400){const k=pool[(g-1)%pool.length],q=GEN[k]();if(seen.has(q.q))continue;seen.add(q.q);out.push(q)}
+  return out}
+
+/* ---------- Spelling (woorden zonder werkwoordsvormen) ---------- */
+const SPW=[
+ ['brood','broot','brod','Verlenging','Het meervoud is broden, dus je schrijft een d.'],
+ ['hoed','hoet','hoedt','Verlenging','Het meervoud is hoeden, dus je schrijft een d.'],
+ ['mand','mant','mandt','Verlenging','Het meervoud is manden, dus je schrijft een d.'],
+ ['vriend','vriendt','vrient','Verlenging','Het meervoud is vrienden, dus je schrijft een d.'],
+ ['wind','wint','windt','Verlenging','Je zegt: de winden. Dus een d.'],
+ ['paard','paart','paardt','Verlenging','Het meervoud is paarden, dus je schrijft een d.'],
+ ['kleed','kleet','kleedt','Verlenging','Het meervoud is kleden, dus je schrijft een d.'],
+ ['tafelkleed','tafelkleet','tafelkleedt','Verlenging','Het meervoud is tafelkleden, dus een d.'],
+ ['konijn','konein','konyn','ei en ij','Het woord konijn schrijf je met ij.'],
+ ['meisje','mijsje','meisie','ei en ij','Meisje schrijf je met ei, en het verkleinwoord eindigt op -je.'],
+ ['trein','trijn','treijn','ei en ij','Trein schrijf je met ei.'],
+ ['pijn','pein','pyn','ei en ij','Pijn schrijf je met ij.'],
+ ['prijs','preis','prys','ei en ij','Prijs schrijf je met ij.'],
+ ['vrouw','vrauw','vrouww','au en ou','Vrouw schrijf je met ouw.'],
+ ['koud','kaud','koudt','au en ou','Koud schrijf je met ou en een d (kouder).'],
+ ['blauw','blouw','blauww','au en ou','Blauw schrijf je met auw.'],
+ ['pauze','pouze','pause','au en ou','Pauze schrijf je met au en een z.'],
+ ['bakker','baker','bakkerr','Dubbele medeklinker','Bak-ker: na een korte klank komt een dubbele medeklinker.'],
+ ['appel','apel','appell','Dubbele medeklinker','Ap-pel: na een korte klank komt een dubbele medeklinker.'],
+ ['sommen','somen','sommmen','Dubbele medeklinker','Som-men: het enkelvoud is som, met een korte o.'],
+ ['kennen','kenen','kennn','Dubbele medeklinker','Ken-nen: korte klank, dus dubbele n.'],
+ ['tomaat','tomat','tomaad','Lange klank','Tomaat schrijf je met aa en een t.'],
+ ['stoelen','stoellen','stoelem','Lange klank','Stoelen: de oe is een lange klank, dus één l.'],
+ ['cadeau','cadau','cadeo','Leenwoorden','Cadeau komt uit het Frans en eindigt op -eau.'],
+ ['gezellig','gezellich','gezelig','Achtervoegsels','Het achtervoegsel is -ig. Gezel-lig, met dubbele l.'],
+ ['vrolijk','vrolijg','vrolik','Achtervoegsels','Het achtervoegsel is -lijk.'],
+ ['moeilijk','moeilijg','moeilik','Achtervoegsels','Het achtervoegsel is -lijk.'],
+ ['gezondheid','gezondheit','gezontheid','Achtervoegsels','Het achtervoegsel is -heid. Gezond heeft een d.'],
+ ['mogelijkheid','mogelijkheit','mogelijkhijd','Achtervoegsels','Het achtervoegsel is -heid.'],
+ ['nacht','nagt','natch','ch en g','Nacht schrijf je met ch.'],
+ ['kinderfeestje','kindefeestje','kinderenfeestje','Samenstellingen','Je zegt kinderfeestje, zonder n of e.'],
+ ['paardenstal','paardstal','paardestal','Samenstellingen','Meer paarden: paardenstal, met -en.'],
+ ['koningsdag','koningdag','koningedag','Samenstellingen','Koningsdag schrijf je met een s.'],
+ ['zonnebril','zonbril','zonebril','Samenstellingen','Zonnebril: zon + bril, met -ne- ertussen.'],
+ ['boekenkast','boekkast','boekekast','Samenstellingen','Meer boeken: boekenkast, met -en.'],
+ ['foto’s','fotos','fotoos','Meervoud','Een woord dat eindigt op een lange klank krijgt ’s.'],
+ ['auto’s','autos','autoos','Meervoud','Een woord dat eindigt op een lange klank krijgt ’s.'],
+ ['tafeltje','tafelje','tafeltie','Verkleinwoorden','Tafel + -tje: tafeltje.'],
+ ['boompje','boomtje','boomje','Verkleinwoorden','Na een m schrijf je -pje: boompje.'],
+ ['mannetje','manetje','manntje','Verkleinwoorden','Man + -etje met een dubbele n: mannetje.'],
+ ['koekje','koekie','koektje','Verkleinwoorden','Koek + -je: koekje.'],
+ ['restaurant','restorant','restaurand','Leenwoorden','Restaurant eindigt op een t en heeft -au-.'],
+ ['chauffeur','chaufeur','shauffeur','Leenwoorden','Chauffeur begint met ch en heeft dubbele f.'],
+ ['ideeën','ideeen','ideën','Trema','Ideeën krijgt een trema op de ë.'],
+ ['familie','famillie','familiee','Leenwoorden','Familie heeft één l en eindigt op -ie.'],
+ ['interessant','intressant','interesant','Leenwoorden','Interessant heeft dubbele s.'],
+ ['ongeveer','ongeveur','ongeveeer','Klankgroepen','Ongeveer schrijf je met -eer.'],
+ ['dankzij','dankzei','dankzeij','ei en ij','Dankzij schrijf je met ij.'],
+ ['eigenlijk','eigelijk','eigenlijg','Achtervoegsels','Eigenlijk: eigen + -lijk.'],
+ ['natuurlijk','natuurlijg','natuurlik','Achtervoegsels','Natuur + -lijk.'],
+ ['bijvoorbeeld','bijvoorbeld','bijvoorbeelt','Klankgroepen','Bijvoorbeeld: bij + voor + beeld.'],
+ ['uitzondering','uitzondring','uitzonderring','Klankgroepen','Uitzondering: uit + zondering, met -ering.'],
+ ['ziekenhuis','zikenhuis','ziekehuis','Samenstellingen','Zieken + huis: ziekenhuis.'],
+ ['verjaardag','verjardag','verjaardach','Klankgroepen','Verjaardag: ver + jaar + dag.'],
+ ['helemaal','helemal','heelemaal','Klankgroepen','Helemaal: hele + maal.']
+];
+function cSpe(){return shuffle(SPW).slice(0,25).map(w=>mcq('Welk woord is goed geschreven?',w[0],[w[1],w[2]],w[3],`Goed: <b>${w[0]}</b>. ${w[4]}`,{sp:1}))}
+
+/* ---------- Spelling werkwoorden: hergebruikt de vragen van het eiland Werkwoorden en Voltooid ---------- */
+function cSpw(){const out=[];
+  wDraw(ptCands(),7).forEach(c=>{const q=wMk(c,true);out.push({kind:'tpl',tpl:[c.s.a,{ans:q.ans},{m:`(${c.s.v})`},c.s.b].filter(x=>x!==''),ans:q.ans,dom:'Tegenwoordige tijd',uitleg:wWhy(q).join(' '),label:'Schrijf het werkwoord in de tegenwoordige tijd.'})});
+  wDraw(vtCands(),7).forEach(c=>{const q=wMk(c,true);out.push({kind:'tpl',tpl:[c.pr[0],{ans:q.ans},{m:`(${c.v.inf})`}],ans:q.ans,dom:'Verleden tijd',uitleg:wWhy(q).join(' '),label:'Schrijf het werkwoord in de verleden tijd.'})});
+  wDraw(vCands('vp'),6).forEach(c=>{const q=vMk(c,'dw',true);out.push({kind:'tpl',tpl:q.tpl,ans:q.ans,dom:'Voltooid deelwoord',uitleg:q.why.join(' '),label:q.label})});
+  return shuffle(out)}
+
+/* ---------- Begrijpend lezen: vier eigen teksten ---------- */
+const CBL=[
+ {titel:'Hoe overleven dieren de winter?',tekst:[
+  'Als het koud wordt, is er voor veel dieren in ons land minder te eten. Insecten verdwijnen, planten groeien niet meer en de grond kan hard bevriezen. Sommige dieren lossen dit op door weg te trekken naar een warmer land. Andere dieren blijven hier en doen iets bijzonders: ze houden een winterslaap.',
+  'Een egel is een bekend voorbeeld. In het najaar eet hij zoveel als hij kan, zodat hij een dikke laag vet krijgt. Daarna kruipt hij weg in een hoop bladeren. Tijdens de winterslaap slaat zijn hart veel langzamer en ademt hij nauwelijks. Zo verbruikt zijn lichaam bijna geen energie en kan hij maandenlang zonder eten.',
+  'Niet alle dieren slapen in de winter op dezelfde manier. Een bruine beer houdt een winterrust. Zijn lichaam koelt maar een beetje af en hij kan makkelijk wakker worden. Vleermuizen houden wel een winterslaap. Zij hangen ondersteboven in een grot of kelder, waar het niet te koud wordt.',
+  'Een dier mag tijdens de winterslaap niet te vaak wakker worden. Elke keer kost het veel energie om het lichaam weer op te warmen. Als een egel in zijn slaap wordt gestoord, houdt hij misschien te weinig vet over om de winter door te komen. Laat een bladerhoop in de tuin daarom met rust.'],
+  v:[
+  {q:'Waar gaat deze tekst vooral over?',ok:'Hoe sommige dieren de koude winter doorkomen door te slapen.',bad:['Waarom egels graag in bladeren wonen.','Dat alle dieren in de winter naar warme landen vliegen.','Hoe je dieren in de tuin kunt voeren.'],dom:'Hoofdgedachte',u:'De hele tekst gaat over dieren die slapen of rusten om de winter door te komen.'},
+  {q:'Waarom eet een egel in het najaar zoveel?',ok:'Hij heeft een dikke laag vet nodig voor de winter.',bad:['Hij moet sneller kunnen rennen.','In de winter is er genoeg te eten.','Hij wil de hele winter wakker blijven.'],dom:'Tekstbegrip',u:'In de tweede alinea staat dat hij een dikke laag vet krijgt.'},
+  {q:'Wat is een verschil tussen een winterslaap en een winterrust?',ok:'Bij een winterrust wordt een dier makkelijker wakker.',bad:['Bij een winterrust eet het dier de hele winter door.','Een winterslaap kan alleen in een grot.','Bij een winterrust slaapt het dier helemaal niet.'],dom:'Verbanden leggen',u:'Over de beer staat dat hij makkelijk wakker kan worden en dat zijn lichaam maar een beetje afkoelt.'},
+  {q:'Wat betekent “gestoord” in de laatste alinea?',ok:'Onderbroken in zijn slaap.',bad:['Heel boos gemaakt.','Gevoerd met extra eten.','Naar een andere plek gebracht.'],dom:'Woordbetekenis',u:'Als een egel wordt gestoord, wordt hij wakker terwijl hij moet slapen.'},
+  {q:'Waarom moet je een bladerhoop in de tuin met rust laten?',ok:'Er kan een egel in slapen die niet wakker mag worden.',bad:['De bladeren zijn nodig voor de compost.','Egels willen niet gezien worden.','Anders groeit er geen gras.'],dom:'Tekstbegrip',u:'Een egel kruipt weg in een bladerhoop. Wordt hij wakker, dan verbruikt hij te veel vet.'}]},
+ {titel:'Pech voor Noor',tekst:[
+  'Noor stond al tien minuten voor de schooldeur. Haar vriendin Yara was er nog niet, en dat was vreemd, want Yara was nooit te laat. Noor keek naar de lucht. Het zag ernaar uit dat het ging regenen. Ze trok haar jas dicht en duwde haar fiets naar het hek.',
+  'Toen zag ze het: het voorwiel van haar fiets was plat. “Ook dat nog,” mompelde ze. Ze had juist vandaag een spreekbeurt over pinguïns en haar spullen zaten in de fietstas.',
+  'Meneer Bos, de conciërge, kwam met een emmer naar buiten. “Probleem?” vroeg hij. Noor knikte. “Mijn band is leeg en ik heb niets om hem te plakken.” Meneer Bos glimlachte. “Daar hebben we iets op gevonden. Kom maar mee.” In het fietsenhok haalde hij een pomp en een doosje met plakkers tevoorschijn. Al snel zat de band weer vol lucht.',
+  'Op dat moment kwam Yara aangerend, buiten adem en met rode wangen. “Sorry!” riep ze. “Mijn wekker deed het niet!” Noor begon te lachen. “Geeft niks. Ik had zelf ook pech.” Samen liepen ze naar binnen, net toen de bel ging. Noor voelde zich ineens veel rustiger. Haar spreekbeurt kon beginnen.'],
+  v:[
+  {q:'Waarom vindt Noor het vreemd dat Yara er nog niet is?',ok:'Yara komt normaal gesproken nooit te laat.',bad:['Yara is altijd de eerste op school.','Yara had beloofd haar te bellen.','Yara woont dichter bij school dan Noor.'],dom:'Tekstbegrip',u:'In de eerste alinea staat dat Yara nooit te laat was.'},
+  {q:'Waarom zegt Noor “Ook dat nog”?',ok:'Er was al iets vervelends en nu is er weer iets misgegaan.',bad:['Ze is blij dat ze iets kan repareren.','Ze wil niet naar school.','Ze is boos op meneer Bos.'],dom:'Verbanden leggen',u:'Yara was er niet en het zou gaan regenen. Een lekke band is dan nog meer pech.'},
+  {q:'Wat betekent “tevoorschijn” in de zin “haalde hij een pomp en een doosje met plakkers tevoorschijn”?',ok:'Hij pakte ze uit een plek waar ze lagen, zodat je ze kon zien.',bad:['Hij gooide ze weg.','Hij repareerde ze.','Hij liet ze vallen.'],dom:'Woordbetekenis',u:'Tevoorschijn halen betekent dat je iets pakt zodat het zichtbaar wordt.'},
+  {q:'Waarom was Yara te laat?',ok:'Haar wekker deed het niet.',bad:['Haar fiets was kapot.','Ze moest eerst naar meneer Bos.','Het regende te hard.'],dom:'Tekstbegrip',u:'Yara zegt: “Mijn wekker deed het niet!”'},
+  {q:'Hoe voelt Noor zich aan het einde van het verhaal?',ok:'Rustig en klaar voor haar spreekbeurt.',bad:['Boos op Yara.','Bang voor de regen.','Teleurgesteld over haar band.'],dom:'Verbanden leggen',u:'Er staat dat Noor zich ineens veel rustiger voelde.'}]},
+ {titel:'Plastic in de zee',tekst:[
+  'Plastic is overal. Het zit in flessen, tassen, speelgoed en verpakkingen. Het is licht, sterk en goedkoop. Maar juist daarom is het ook een probleem: plastic verdwijnt bijna niet.',
+  'Als plastic in de natuur terechtkomt, blijft het heel lang bestaan. Een plastic fles kan honderden jaren blijven liggen. Door de zon en de golven breekt plastic langzaam in kleine stukjes. Die stukjes heten microplastic. Soms zijn ze zo klein dat je ze bijna niet kunt zien.',
+  'Veel afval komt via rivieren in de zee. Dieren zoals schildpadden en vogels zien het plastic aan voor eten. Ze eten het op en kunnen er ziek van worden. Ook vissen krijgen kleine stukjes plastic binnen.',
+  'Gelukkig kun je zelf iets doen. Je kunt een tas of fles hergebruiken in plaats van steeds een nieuwe te kopen. Je kunt afval scheiden, zodat plastic opnieuw gebruikt kan worden. En je gooit je afval altijd in de prullenbak. Op sommige stranden ruimen vrijwilligers elke maand het afval op. Zo helpt iedereen een beetje mee.'],
+  v:[
+  {q:'Waarom is plastic volgens de tekst een probleem?',ok:'Het verdwijnt bijna niet.',bad:['Het is te duur om te maken.','Het is te zwaar om te dragen.','Het is slecht voor je tanden.'],dom:'Hoofdgedachte',u:'De eerste alinea eindigt met: plastic verdwijnt bijna niet.'},
+  {q:'Wat is microplastic?',ok:'Heel kleine stukjes plastic.',bad:['Een soort plastic fles.','Plastic dat in de magnetron mag.','Plastic dat is gemaakt van planten.'],dom:'Woordbetekenis',u:'In de tweede alinea staat dat plastic in kleine stukjes breekt. Die heten microplastic.'},
+  {q:'Hoe komt veel afval in de zee terecht?',ok:'Via rivieren.',bad:['Via de wind uit de bergen.','Het wordt door vissers gebracht.','Het wordt door dieren gedragen.'],dom:'Tekstbegrip',u:'In de derde alinea staat: veel afval komt via rivieren in de zee.'},
+  {q:'Wat wil de schrijver met de laatste alinea laten zien?',ok:'Wat je zelf kunt doen tegen plastic afval.',bad:['Hoe plastic wordt gemaakt.','Welke dieren in de zee wonen.','Waarom plastic zo goedkoop is.'],dom:'Schrijfdoel',u:'De alinea begint met “Gelukkig kun je zelf iets doen” en geeft tips.'},
+  {q:'Wat betekent “hergebruiken”?',ok:'Iets nog een keer gebruiken.',bad:['Iets weggooien.','Iets opruimen.','Iets nieuws kopen.'],dom:'Woordbetekenis',u:'Her- betekent opnieuw. Hergebruiken is dus opnieuw gebruiken.'}]},
+ {titel:'Het leven in een bijenkast',tekst:[
+  'In een bijenkast leven duizenden bijen samen. In elke kast is maar één koningin. Zij is wat groter dan de andere bijen en legt de eieren. Een koningin kan op één dag honderden eitjes leggen.',
+  'De meeste bijen in de kast zijn werksters. Zij hebben veel taken. Jonge werksters maken de kast schoon en zorgen voor de larven. Oudere werksters vliegen uit om nectar en stuifmeel te zoeken. Van nectar maken bijen honing. Stuifmeel gebruiken ze als voedsel voor de larven.',
+  'Een bij die een goede plek met bloemen heeft gevonden, vertelt dat aan de andere bijen. Dat doet ze met een dans. Aan de manier waarop ze danst, kunnen de andere bijen zien in welke richting ze moeten vliegen en hoe ver het is.',
+  'Een imker verzorgt de bijenkasten. In de zomer haalt hij een deel van de honing eruit, maar hij laat genoeg over voor de bijen. In de winter blijven de bijen in de kast bij elkaar en houden ze elkaar warm. Zonder bijen zouden veel planten minder vruchten krijgen, want bijen brengen stuifmeel van bloem naar bloem.'],
+  v:[
+  {q:'Hoeveel koninginnen leven er in een bijenkast?',ok:'Eén.',bad:['Twee.','Honderden.','Duizenden.'],dom:'Tekstbegrip',u:'In de eerste alinea staat: in elke kast is maar één koningin.'},
+  {q:'Waar maken bijen honing van?',ok:'Van nectar.',bad:['Van stuifmeel.','Van larven.','Van was.'],dom:'Tekstbegrip',u:'In de tweede alinea: van nectar maken bijen honing.'},
+  {q:'Hoe laat een bij aan andere bijen weten waar bloemen zijn?',ok:'Met een dans.',bad:['Met een geluid.','Met een geur.','Door voor te vliegen.'],dom:'Tekstbegrip',u:'In de derde alinea staat dat ze dat met een dans doet.'},
+  {q:'Waarom zijn bijen belangrijk voor planten?',ok:'Ze brengen stuifmeel van bloem naar bloem.',bad:['Ze eten de rupsen op.','Ze geven de planten water.','Ze maken de grond los.'],dom:'Verbanden leggen',u:'De laatste zin zegt dat planten minder vruchten krijgen zonder bijen, omdat bijen stuifmeel van bloem naar bloem brengen.'},
+  {q:'Welke titel past het best bij de tekst?',ok:'Het leven in een bijenkast',bad:['Hoe maak je honing?','Een dag aan het strand','De koningin gaat op reis'],dom:'Hoofdgedachte',u:'De tekst vertelt wat er allemaal gebeurt in een bijenkast.'}]}
+];
+function cBl(){const out=[];CBL.forEach((t,ti)=>t.v.forEach(v=>out.push(mcq(v.q,v.ok,v.bad,v.dom,v.u,{tekst:ti}))));return out}
+
+/* ---------- Woordenschat ---------- */
+const WBET=[
+ ['aarzelen','Ze aarzelde even voordat ze de deur opendeed.','twijfelen',['juichen','zich haasten','schreeuwen']],
+ ['geleidelijk','Het werd geleidelijk lichter in de kamer.','beetje bij beetje',['ineens','overal','voor altijd']],
+ ['bewonderen','Ik bewonder mijn oma, want zij is zo sterk.','heel knap of goed vinden',['bang zijn voor','uitlachen','vergeten']],
+ ['vrijwel','Het werk is vrijwel klaar.','bijna',['nooit','alleen','zeker']],
+ ['verdwaald','De toeristen waren verdwaald in het bos.','de weg kwijt',['heel moe','erg boos','te laat']],
+ ['overleggen','De juf wil eerst met de ouders overleggen.','samen bespreken',['ruziemaken','iets neerleggen','alleen beslissen']],
+ ['kostbaar','De ring was erg kostbaar.','veel waard',['goedkoop','kapot','oud']],
+ ['reusachtig','Er stond een reusachtige boom in de tuin.','enorm groot',['piepklein','heel oud','erg krom']],
+ ['nieuwsgierig','Het kind was nieuwsgierig naar het cadeau.','graag willen weten',['snel boos','erg moe','bang']],
+ ['voorzichtig','Draag de glazen voorzichtig naar de keuken.','met veel aandacht',['met veel lawaai','zo snel mogelijk','met tegenzin']],
+ ['ruzie','De broers hadden ruzie over het speelgoed.','onenigheid',['een feestje','een afspraak','een grap']],
+ ['gebrek','Er was gebrek aan water in het dorp.','tekort',['overvloed','vervuiling','vraag']],
+ ['talent','Mila heeft veel talent voor tekenen.','aanleg',['angst','tijd','geld']],
+ ['bijzonder','Dit is een bijzonder mooie steen.','heel erg',['een beetje','helemaal niet','soms']],
+ ['toegeven','Hij moest toegeven dat hij het fout had gedaan.','erkennen',['ontkennen','verbergen','vragen']],
+ ['verbazen','Het nieuws verbaasde iedereen.','erg verrassen',['boos maken','vervelen','bang maken']]
+];
+const WANT=[['zuinig','verkwistend',['gezond','zorgzaam','schoon']],['moedig','laf',['sterk','trots','blij']],['openbaar','geheim',['duur','nieuw','groot']],['toenemen','afnemen',['meenemen','innemen','opnemen']],['verbieden','toestaan',['bestellen','verliezen','verdienen']],['schaars','overvloedig',['kostbaar','zeldzaam','nuttig']],['oprecht','onoprecht',['vriendelijk','dapper','eenvoudig']],['stijgen','dalen',['lopen','werken','wachten']],['vermoeid','uitgerust',['bezig','boos','ziek']]];
+const WSYN=[['enorm','gigantisch',['gewoon','zacht','kort']],['angstig','bang',['boos','blij','moe']],['vriendelijk','aardig',['streng','stil','druk']],['plotseling','opeens',['langzaam','stilletjes','vaak']],['begin','start',['einde','pauze','regel']],['snel','vlug',['traag','zacht','sterk']]];
+const WODD=[[['trompet','fluit','viool','schilderij'],'schilderij','De andere woorden zijn muziekinstrumenten.'],[['appel','peer','wortel','kers'],'wortel','De andere woorden zijn fruit.'],[['hamer','zaag','boor','sjaal'],'sjaal','De andere woorden zijn gereedschap.'],[['Nederland','Frankrijk','Spanje','Amsterdam'],'Amsterdam','De andere woorden zijn landen.'],[['roos','tulp','madelief','eik'],'eik','De andere woorden zijn bloemen.'],[['blauw','groen','rood','vierkant'],'vierkant','De andere woorden zijn kleuren.'],[['maandag','woensdag','zaterdag','december'],'december','De andere woorden zijn dagen.'],[['kussen','deken','laken','fiets'],'fiets','De andere woorden horen bij een bed.']];
+const WUIT=[['met de deur in huis vallen','meteen zeggen waar het over gaat',['hard op de deur kloppen','binnenkomen zonder schoenen','de deur dichtdoen']],['ergens de brui aan geven','ermee stoppen',['er plezier in hebben','het opnieuw doen','er geld voor vragen']],['iemand voor het lapje houden','iemand voor de gek houden',['iemand helpen met naaien','iemand een cadeau geven','iemand wegsturen']],['de kogel is door de kerk','het besluit is genomen',['het is gaan regenen','het is te laat','het is stuk']],['de handen vol hebben aan iets','er veel werk aan hebben',['iets goed vast kunnen houden','er blij mee zijn','er niets mee kunnen']]];
+function cWo(){const out=[];
+  WBET.forEach(w=>out.push(mcq(`Wat betekent <u>${w[0]}</u> in deze zin?<br><i>${w[1]}</i>`,w[2],w[3],'Betekenis van woorden',`<b>${w[0]}</b> betekent: ${w[2]}.`)));
+  WANT.forEach(w=>out.push(mcq(`Wat is het tegenovergestelde van <u>${w[0]}</u>?`,w[1],w[2],'Tegenstellingen',`Het tegenovergestelde van ${w[0]} is ${w[1]}.`)));
+  WSYN.forEach(w=>out.push(mcq(`Welk woord betekent ongeveer hetzelfde als <u>${w[0]}</u>?`,w[1],w[2],'Synoniemen',`${w[0]} en ${w[1]} betekenen ongeveer hetzelfde.`)));
+  WODD.forEach(w=>out.push(mcq('Welk woord hoort er niet bij?',w[1],w[0].filter(x=>x!==w[1]),'Woorden ordenen',w[2])));
+  WUIT.forEach(w=>out.push(mcq(`Wat betekent de uitdrukking <u>${w[0]}</u>?`,w[1],w[2],'Uitdrukkingen',`${w[0]} betekent: ${w[1]}.`)));
+  return shuffle(out).slice(0,35)}
+
+const CPARTS=[
+ {id:'rek',t:'Rekenen-Wiskunde',ico:'🔢',n:40,d:'Kale sommen en redactiesommen',gen:cRek},
+ {id:'spe',t:'Spelling',ico:'🔤',n:25,d:'Welk woord is goed geschreven?',gen:cSpe},
+ {id:'spw',t:'Spelling werkwoorden',ico:'✍️',n:20,d:'Tegenwoordige, verleden en voltooide tijd',gen:cSpw},
+ {id:'bl',t:'Begrijpend lezen',ico:'📖',n:20,d:'Vier teksten met vragen',gen:cBl},
+ {id:'wo',t:'Woordenschat',ico:'💬',n:35,d:'Betekenis, tegenstellingen, uitdrukkingen',gen:cWo}
+];
+
+/* ---------- Cito-oefentoets: toetsscherm, uitslag en acties ---------- */
+let C=null;
+const cNum=s=>{s=String(s).replace(/[^0-9,.\-]/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)};
+const cTime=s=>String(s).toLowerCase().replace(/uur/g,'').replace(/:/g,'.').replace(/\s/g,'').replace(/^0/,'');
+function cOk(q,a){if(a==null||a==='')return false;
+  if(q.kind==='mc')return a===q.ans;
+  if(q.kind==='num'){const v=cNum(a);return isFinite(v)&&Math.abs(v-q.ans)<1e-6}
+  if(q.cmp==='tijd')return cTime(a)===cTime(q.ans);
+  return norm(a)===norm(q.ans)}
+const cPart=id=>CPARTS.find(x=>x.id===id);
+const cRes=id=>((P().cito||{})[id]);
+function startCito(id){const p=cPart(id);C={id,p,items:p.gen(),i:0,ans:[],raw:[],warned:false,quit:false};go('ctoets')}
+function cSave(){const q=C.items[C.i];if(q.kind==='mc')return;
+  const n=q.kind==='tpl'?nBlanks(q):1,v=[];for(let k=0;k<n;k++){const el=$('#cin'+k);v.push(el?el.value:'')}
+  C.raw[C.i]=v;C.ans[C.i]=v.every(x=>x.trim())?(q.kind==='tpl'?v.map(norm).join(' '):v[0].trim()):''}
+function ctoets(){const q=C.items[C.i],n=C.items.length,last=C.i===n-1;
+  let passage='';if(q.tekst!=null){const t=CBL[q.tekst];passage=`<div class="card ctext"><h3>${esc(t.titel)}</h3>${t.tekst.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`}
+  const raw=C.raw[C.i]||[];let head,body;
+  if(q.kind==='mc'){head=`<h2 class="tq cq">${q.q}</h2>`;
+    body=`<div class="opts">${q.opts.map(o=>{const s=C.ans[C.i]===o;return `<button class="btn ghost opt${s?' sel':''}" data-act="copt" data-v="${esc(o)}" aria-pressed="${s}">${esc(o)}</button>`}).join('')}</div>`}
+  else if(q.kind==='tpl'){const nb=nBlanks(q);head=`<h2 class="tq cq">${esc(q.label||'Vul in.')}</h2><p class="zin">${vzHTML(q,false)}</p>`;
+    body=Array.from({length:nb},(_,k)=>`<input type="text" id="cin${k}" class="wans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(raw[k]||'')}" aria-label="${nb>1?(k?'Voltooid deelwoord':'Hulpwerkwoord'):'Jouw antwoord'}">`).join('')}
+  else{head=`<h2 class="tq cq">${q.q}</h2>`;
+    body=`<input type="text" id="cin0" class="wans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="${q.kind==='num'?'decimal':'text'}" value="${esc(raw[0]||'')}" aria-label="Jouw antwoord">`}
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-act="cquit" aria-label="Stoppen">✕</button>
+  <div class="prog"><i style="width:${C.i/n*100}%"></i></div><span class="chip">${C.i+1} / ${n}</span></div>
+  ${passage}<div class="card qcard tcard" id="qc"><p class="muted">${esc(C.p.t)} · vraag ${C.i+1} van ${n}</p>${head}${body}</div>
+  <div class="row cnav">${C.i>0?'<button class="btn ghost" data-act="cprev">← Vorige</button>':'<span></span>'}<button class="btn" data-act="${last?'cfinish':'cnext'}">${last?'Afronden':'Volgende →'}</button></div></div>`}
+function cDone(){const items=C.items;let score=0;const dom={};
+  items.forEach((q,i)=>{const ok=cOk(q,C.ans[i]);q.ok=ok;q.given=C.ans[i]||'';if(ok)score++;const d=dom[q.dom]||(dom[q.dom]={ok:0,n:0});d.n++;if(ok)d.ok++});
+  const p=P(),h=p.cito||(p.cito={}),r=h[C.id]||(h[C.id]={best:0,hist:[]}),rec1={s:score,m:items.length,d:today()};
+  r.best=Math.max(r.best,score);r.last=rec1;r.hist.push(rec1);if(r.hist.length>10)r.hist.shift();
+  const coins=Math.round(score/items.length*10);p.coins+=coins;save();C.res={score,max:items.length,dom,coins};
+  if(score/items.length>=.7){snd.win();setTimeout(confetti,100)}go('cres')}
+function cres(){const r=C.res,pc=Math.round(r.score/r.max*100),wrong=C.items.filter(q=>!q.ok);
+  const lead=pc>=85?'Heel goed!':pc>=70?'Goed gedaan!':pc>=55?'Een goede start':'Blijf oefenen';
+  const rev=wrong.map(q=>{const qh=q.kind==='tpl'?`<p class="words ws">${vzHTML(q,true)}</p>`:`<div>${q.q}</div>`;
+    const tx=q.tekst!=null?`<p class="muted">Tekst: ${esc(CBL[q.tekst].titel)}</p>`:'';
+    return `<div class="rev">${tx}${qh}<p>Jij: <b>${esc(q.given||'(niet ingevuld)')}</b></p><p>Goed: <b>${esc(q.kind==='num'?nl(q.ans):q.ans)}</b></p><p class="strat">${q.uitleg}</p></div>`}).join('');
+  app.innerHTML=header()+`<div class="card result"><div class="big">${C.p.ico}</div><h1>${lead}</h1>
+  <p>${esc(C.p.t)}: <b>${r.score} van ${r.max}</b> goed (${pc}%).</p><p>🪙 +${r.coins} munten</p>
+  <p class="muted">Dit is een oefentoets met eigen vragen. De score is niet de officiële Cito-score.</p></div>
+  <div class="card"><h3>Per onderdeel</h3>${Object.keys(r.dom).map(k=>`<div class="drow"><span>${esc(k)}</span><b>${r.dom[k].ok} van ${r.dom[k].n}</b></div>`).join('')}</div>
+  <div class="card"><h3>${wrong.length?`Dit ging nog niet goed (${wrong.length})`:'Alles goed!'}</h3>${rev}</div>
+  <div class="row" style="justify-content:center"><button class="btn" data-act="cagain">Nog een toets (nieuwe vragen)</button><button class="btn ghost" data-act="cback">Naar het overzicht</button></div>`}
+const citoStats=()=>`<div class="card"><h2>Cito-oefentoets · midden groep 7</h2><p class="muted" style="margin:6px 0 10px">Eigen oefenvragen, geen officiële Cito-score.</p>${CPARTS.map(p=>{const r=cRes(p.id);return `<div class="drow"><span>${p.t}</span><b>${r?`laatst ${r.last.s}/${r.last.m} · beste ${r.best}/${r.last.m} · ${r.hist.length}×`:'nog niet gemaakt'}</b></div>`}).join('')}</div>`;
+Object.assign(ACT,{
+  cstart(d){startCito(d.p)},
+  copt(d){C.ans[C.i]=d.v;C.warned=false;ctoets()},
+  cprev(){cSave();C.i--;ctoets();window.scrollTo(0,0)},
+  cnext(){cSave();C.warned=false;C.i++;ctoets();window.scrollTo(0,0)},
+  cfinish(){cSave();const u=C.items.filter((q,i)=>!C.ans[i]).length;
+    if(u&&!C.warned){C.warned=true;toast(`Je hebt nog ${u} ${u===1?'vraag':'vragen'} open. Tik nogmaals op Afronden om af te ronden.`);return}
+    cDone()},
+  cquit(){if(!C.quit){C.quit=true;toast('Tik nogmaals op ✕ om te stoppen. Je antwoorden gaan dan verloren.');return}C=null;DB.grp='cito';go('home')},
+  cagain(){startCito(C.id)},
+  cback(){DB.grp='cito';go('home')}
+});
+document.addEventListener('keydown',e=>{if(S.screen!=='ctoets'||e.key!=='Enter')return;const a=document.activeElement;
+  if(a&&/^cin\d$/.test(a.id)){const nx=$('#cin'+(+a.id.slice(3)+1));if(nx)nx.focus();else{const b=$('[data-act=cnext],[data-act=cfinish]');if(b)b.click()}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){f(b.dataset,b);if(S.screen!=='game'||b.dataset.act==='quit')save()}});
 document.addEventListener('keydown',e=>{if(S.screen!=='game'||!G)return;
   if(/^[0-9]$/.test(e.key)&&document.activeElement.tagName!=='INPUT')key(e.key);
