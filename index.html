@@ -207,9 +207,23 @@ ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .isle small{font-size:.85rem;color:var(--muted);text-align:center}
 .mini.t{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .mini.t span{padding:8px 6px;font-size:.95rem;font-weight:600}
+.gtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;border:3px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--f-display);min-height:44px;cursor:pointer}
+.gtab .gi{font-size:1.8rem;line-height:1}
+.gtab b{font-size:1.25rem}
+.gtab small{font-size:.85rem;color:var(--muted);font-family:var(--f-body);font-weight:700}
+.gtab.on{border-color:var(--accent);box-shadow:0 4px 0 var(--accent-edge);background:var(--bg)}
 .gsec{display:flex;flex-direction:column;gap:12px}
 .gsec+.gsec{margin-top:16px}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;border-bottom:3px solid var(--line);padding-bottom:6px}
+.blank{display:inline-block;min-width:3.4em;border-bottom:3px solid var(--ink);margin:0 4px}
+.zin{font:600 1.5rem/1.6 var(--f-body);text-align:center;margin:0}
+.wans{max-width:360px;text-align:center}
+.wt{border-collapse:collapse;width:100%;font-size:1.15rem;margin:6px 0}
+.wt th,.wt td{border:2px solid var(--line);padding:8px 10px;text-align:left}
+.wt th{background:var(--bg);font-weight:700}
+.e{background:var(--gold);color:#18264a;padding:0 3px;border-radius:5px;font-weight:800}
+.fb ul.strat{text-align:left;padding-left:20px;display:grid;gap:6px}
 </style>
 <style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 </head>
@@ -324,7 +338,7 @@ let S={screen:DB.players[DB.cur]?'home':'welcome',av:AVATARS[0]},G=null,L=null;
 function go(screen,extra){S=Object.assign({},S,{screen},extra||{});render()}
 function render(){clearTimers();window.scrollTo(0,0);
   if(!P()&&S.screen!=='welcome')S.screen='welcome';
-  ({welcome,home,isle,lesson,game,result,album,parents,taalisle,tles,tgame}[S.screen])()}
+  ({welcome,home,isle,lesson,game,result,album,parents,taalisle,tles,tgame,wisle,wles,wgame,visle,vles}[S.screen])()}
 function header(){const p=P();
   return `<header class="top"><button class="who" data-act="home"><span class="av">${p.avatar}</span>${esc(p.name)}</button>
   <div class="chips"><span class="chip" title="Munten">🪙 ${p.coins}</span><span class="chip" title="Dagen op rij">🔥 ${liveStreak()}</span>
@@ -352,12 +366,14 @@ const GROUPS=[
       ${n===next?'<span class="tag">Hier ben je</span>':''}${mon(n)}<b>× ${n}</b>
       <span class="starsrow">${u?stars$(stars(n)):'🔒'}</span></button>`}).join('')}</div>
     <p class="muted">De volgorde loopt van makkelijk naar moeilijk. Haal een ster om het volgende eiland te openen.</p>`}},
-  {id:'taalland',naam:'Taalland',sub:'Grammatica groep 7',icon:'🦉',stars:()=>stars('taal'),max:3,
-   html(){return `<div class="isles"><button class="isle" style="--n:7.5" data-act="isle" data-n="taal" aria-label="Taalland, grammatica groep 7">${mon('taal')}<b>Taal</b><small>Grammatica groep 7</small><span class="starsrow">${stars$(stars('taal'))}</span></button></div>`}}
+  {id:'taalland',naam:'Taalland',sub:'Grammatica groep 7',icon:'🦉',stars:()=>stars('taal')+stars('ww')+stars('vd'),max:9,
+   html(){return `<div class="isles"><button class="isle" style="--n:7.5" data-act="isle" data-n="taal" aria-label="Taalland, grammatica groep 7">${mon('taal')}<b>Taal</b><small>Grammatica groep 7</small><span class="starsrow">${stars$(stars('taal'))}</span></button>
+    <button class="isle" style="--n:4.5" data-act="isle" data-n="ww" aria-label="Werkwoorden, tegenwoordige en verleden tijd">${mon('ww')}<b>Werkwoorden</b><small>d, t en dt</small><span class="starsrow">${stars$(stars('ww'))}</span></button>
+    <button class="isle" style="--n:2.5" data-act="isle" data-n="vd" aria-label="Voltooide tijd, gewerkt en is verhuisd">${mon('vd')}<b>Voltooid</b><small>gewerkt, is verhuisd</small><span class="starsrow">${stars$(stars('vd'))}</span></button></div>`}}
 ];
-function home(){
-  app.innerHTML=header()+GROUPS.map(g=>`<section class="gsec" aria-labelledby="g-${g.id}"><div class="gh"><h2 id="g-${g.id}">${g.icon} ${g.naam}</h2>
-  <span class="muted">${g.sub} · ${g.stars()} van ${g.max} ⭐</span></div>${g.html()}</section>`).join('')}
+function home(){const cur=GROUPS.find(g=>g.id===DB.grp)||GROUPS[0];
+  app.innerHTML=header()+`<nav class="gtabs" aria-label="Kies een leerlijn">${GROUPS.map(g=>`<button class="gtab ${g===cur?'on':''}" data-act="grp" data-g="${g.id}" aria-pressed="${g===cur}"><span class="gi" aria-hidden="true">${g.icon}</span><b>${g.naam}</b><small>${g.sub}</small><span class="muted">${g.stars()} van ${g.max} ⭐</span></button>`).join('')}</nav>
+  <section class="gsec" aria-labelledby="g-${cur.id}"><div class="gh"><h2 id="g-${cur.id}">${cur.icon} ${cur.naam}</h2><span class="muted">${cur.sub}</span></div>${cur.html()}</section>`}
 
 function isle(){const n=S.n,t=tbl(n),s=t.stars;
   const steps=[{id:'ontdek',t:'Ontdek',d:'Zie hoe de tafel werkt',ico:'🔍',open:true,done:t.ontdek},
@@ -488,6 +504,8 @@ function parents(){const p=P();
   <div class="heat"><span class="h"></span>${[1,2,3,4,5,6,7,8,9,10].map(b=>`<span class="h">${b}</span>`).join('')}${rows}</div>
   <div class="legend" style="margin-top:10px"><span>Nog niet geoefend</span><span class="b0s">Moeilijk</span><span class="b1">Begint te landen</span><span class="b2">Bijna</span><span class="b3">Goed</span><span class="b4">Automatisch</span></div></div>
   ${taalStats()}
+  ${wwStats()}
+  ${vdStats()}
   <div class="card"><h3>Instellingen</h3><div class="row" style="margin-top:10px">
   <button class="btn ghost" data-act="unlock">${DB.unlockAll?'Eilanden weer op volgorde':'Alle eilanden openen'}</button>
   <button class="btn ghost" data-act="switch">Andere speler</button>
@@ -500,7 +518,9 @@ function parents(){const p=P();
   <li><b>Verbanden.</b> Ontbrekend getal (4 × ? = 28), deelsommen (28 : 4) en contextsommen komen terug in de baasrondes en dagmissie.</li>
   <li><b>Kort en vaak.</b> De dagmissie duurt ongeveer drie minuten en kiest vooral sommen die nog moeilijk zijn of lang niet geoefend.</li>
   <li><b>Tempo zonder stress.</b> Flitsen geeft 10 seconden per som. Snel goed levert extra munten op, fouten kosten geen munten.</li>
-  <li><b>Taalland (groep 7).</b> Woordsoorten en zinsdelen oefen je door woorden in een zin aan te tikken. Na een fout wordt het goede antwoord in de zin gemarkeerd, met een korte truc. De toets mengt alles, inclusief hoofdletters en leestekens.</li></ul></div>`}
+  <li><b>Taalland (groep 7).</b> Woordsoorten en zinsdelen oefen je door woorden in een zin aan te tikken. Na een fout wordt het goede antwoord in de zin gemarkeerd, met een korte truc. De toets mengt alles, inclusief hoofdletters en leestekens.</li>
+  <li><b>Werkwoorden (groep 7).</b> Eerst de stam, dan de tegenwoordige tijd (met d, t en dt) en daarna de verleden tijd met ’t kofschip. De eerste vragen zijn meerkeuze, daarna typt het kind het werkwoord zelf. Bij een fout volgt de uitleg stap voor stap.</li>
+  <li><b>Voltooide tijd (groep 7 en 8).</b> Het voltooid deelwoord met ge- en ’t kofschip, hebben of zijn, en de voltooid tegenwoordige en voltooid verleden tijd (heb gewerkt, had gewerkt, is verhuisd, was verhuisd). Eerst deelwoorden, dan beide tijden, dan een toets waarin het kind alles typt.</li></ul></div>`}
 
 /* ---------- Taalland: grammatica groep 7 ---------- */
 MON.taal='🦉';
@@ -687,6 +707,296 @@ function finishTaal(){const p=P(),m=G.mode,t=tbl('taal');let need,lvl,score;
   S.res={m,n:'taal',pass,need,score,base:G.base,coins:G.coins,bonus,newStar};
   if(pass){snd.win();setTimeout(confetti,100)}go('result')}
 
+/* ---------- Taalland: werkwoordspelling groep 7 (tegenwoordige en verleden tijd, d/t/dt) ---------- */
+MON.ww='🦊';
+/* Alleen regelmatige (zwakke) werkwoorden. Per werkwoord: hele werkwoord + stam. */
+const VB={};
+('presenteren presenteer,hechten hecht,zwaaien zwaai,besteden besteed,verzamelen verzamel,werken werk,wonen woon,spelen speel,fietsen fiets,lachen lach,wachten wacht,praten praat,kloppen klop,landen land,leven leef,reizen reis,verhuizen verhuis,bakken bak,poetsen poets,wassen was,koken kook,fluisteren fluister,ontdekken ontdek,voetballen voetbal,bouwen bouw,schilderen schilder,dansen dans,repareren repareer,feliciteren feliciteer,ruilen ruil,scoren scoor,trakteren trakteer,vertellen vertel,antwoorden antwoord,stoppen stop,plakken plak,verven verf,redden red,beloven beloof,groeten groet,rennen ren,knippen knip').split(',').forEach(x=>{
+  const [inf,stam]=x.split(' '),st=inf.replace(/en$/,'');
+  VB[inf]={inf,stam,st,kof:/(ch|[tkfsp])$/.test(st),dt:/[dt]$/.test(stam)}});
+const VL=Object.keys(VB).map(k=>VB[k]);
+const PRON=[['ik',0],['jij',0],['hij',0],['wij',1],['jullie',1],['de kinderen',1]];
+const pastF=(v,m)=>v.stam+(v.kof?'te':'de')+(m?'n':'');
+const presF=(v,p,inv)=>p==='m'?v.inf:(p===1||p==='g'||inv)?v.stam:v.stam+(/t$/.test(v.stam)?'':'t');
+/* p: 1 = ik, 2 = jij, 3 = hij/zij/het of een naam, m = meervoud, g = opdracht. inv = jij staat achter het werkwoord. */
+const SENTP=[
+ {a:'Dilan',v:'verzamelen',b:'informatie in de bibliotheek.',p:3},
+ {a:'',v:'besteden',b:'veel aandacht aan je werkstuk.',p:'g'},
+ {a:'Mijn vader',v:'werken',b:'in een groot ziekenhuis.',p:3},
+ {a:'Wij',v:'wonen',b:'in een oud huis.',p:'m'},
+ {a:'Jij',v:'fietsen',b:'elke dag naar school.',p:2},
+ {a:'',v:'wachten',b:'jij op de bus?',p:2,inv:true},
+ {a:'Hij',v:'praten',b:'zacht met zijn buurman.',p:3},
+ {a:'Wij',v:'wachten',b:'op de bus.',p:'m'},
+ {a:'De kinderen',v:'lachen',b:'om de grap.',p:'m'},
+ {a:'Ik',v:'poetsen',b:'elke avond mijn tanden.',p:1},
+ {a:'Oma',v:'bakken',b:'een grote taart.',p:3},
+ {a:'Mila',v:'spelen',b:'buiten met haar vriendin.',p:3},
+ {a:'Mijn broer',v:'koken',b:'vanavond de soep.',p:3},
+ {a:'Het vliegtuig',v:'landen',b:'over een uur.',p:3},
+ {a:'Mijn tante',v:'verhuizen',b:'volgende maand naar Zwolle.',p:3},
+ {a:'De toeristen',v:'reizen',b:'met de trein naar Parijs.',p:'m'},
+ {a:'Sam',v:'trakteren',b:'vandaag op school.',p:3},
+ {a:'Ik',v:'ruilen',b:'mijn kaartjes met Tim.',p:1},
+ {a:'De schilder',v:'verven',b:'de muur wit.',p:3},
+ {a:'Jij',v:'antwoorden',b:'altijd heel snel.',p:2},
+ {a:'De brandweer',v:'redden',b:'de poes uit de boom.',p:3},
+ {a:'De kinderen',v:'zwaaien',b:'naar de juf.',p:'m'},
+ {a:'Ik',v:'zwaaien',b:'naar mijn opa.',p:1},
+ {a:'',v:'feliciteren',b:'je buurvrouw met haar verjaardag!',p:'g'},
+ {a:'Wij',v:'presenteren',b:'ons werkstuk voor de klas.',p:'m'},
+ {a:'De juf',v:'hechten',b:'veel waarde aan netjes werken.',p:3},
+ {a:'',v:'vertellen',b:'jij ons een verhaal?',p:2,inv:true},
+ {a:'Mijn zus',v:'schilderen',b:'een mooi landschap.',p:3},
+ {a:'Jullie',v:'bouwen',b:'een hut in het bos.',p:'m'},
+ {a:'Tim',v:'scoren',b:'bijna elke wedstrijd.',p:3},
+ {a:'Mijn buurman',v:'groeten',b:'altijd vriendelijk.',p:3},
+ {a:'Ik',v:'beloven',b:'dat ik op tijd kom.',p:1},
+ {a:'Zij',v:'knippen',b:'haar eigen haar.',p:3},
+ {a:'Jij',v:'stoppen',b:'je spullen in je tas.',p:2},
+ {a:'',v:'plakken',b:'de zegel op de brief!',p:'g'},
+ {a:'De hond',v:'rennen',b:'door het park.',p:3}
+].filter(s=>{const ok=!!VB[s.v];if(!ok&&window.console)console.warn('Onbekend werkwoord '+s.v);return ok});
+
+const WSK={wte:'Verleden tijd met -te',wde:'Verleden tijd met -de',wdt:'Stam op d of t',wpt1:'Tegenwoordige tijd: ik',wpt3:'Tegenwoordige tijd: jij en hij',wptm:'Tegenwoordige tijd: wij, jullie, zij'};
+const WORD=['wpt1','wpt3','wptm','wdt','wte','wde'];
+const wChips=()=>`<div class="mini t">${WORD.map(c=>{const k=sk()[c];return `<span class="${skillCls(c)}">${WSK[c]}${k&&k.seen?` ${Math.round(k.ok/k.seen*100)}%`:''}</span>`}).join('')}</div>`;
+const wwStats=()=>`<div class="card"><h2>Taalland · werkwoorden groep 7</h2><p class="muted" style="margin:6px 0 10px">Percentage goed per onderdeel.</p>${wChips()}</div>`;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const wdisp=(q,s)=>q.cap?cap(s):s;
+const pSkill=s=>{const v=VB[s.v];if(s.p==='m')return 'wptm';if(v.dt)return 'wdt';return(s.p===1||s.p==='g'||s.inv)?'wpt1':'wpt3'};
+
+/* ---------- vragen ---------- */
+function wOpts(ans,cands){const u=[];cands.forEach(c=>{if(c!==ans&&!u.includes(c))u.push(c)});return shuffle(shuffle(u).slice(0,2).concat(ans))}
+function wMk(c,typed){
+  if(c.kind==='vt'){const v=c.v,m=c.pr[1],ans=pastF(v,m),alt=v.stam+(v.kof?'de':'te');
+    const cands=m?[alt+'n',pastF(v,0),v.stam+'en']:[alt,v.stam+'t',pastF(v,1),v.stam];
+    return{kind:'vt',v,pr:c.pr,ans,skill:c.skill,typed,opts:typed?null:wOpts(ans,cands)}}
+  const s=c.s,v=VB[s.v],ans=presF(v,s.p,s.inv);
+  const cands=s.p==='m'?[v.stam,v.stam+'t',v.stam+'en']:[v.stam,v.stam+'t',v.inf].concat(/d$/.test(v.stam)?[v.stam.slice(0,-1)+'t']:[]);
+  return{kind:'pt',s,v,ans,skill:c.skill,typed,cap:!s.a,opts:typed?null:wOpts(ans,cands)}}
+function wDraw(cands,n){const out=[];let pool=shuffle(cands);
+  while(out.length<n&&pool.length){const tot=pool.reduce((s,c)=>s+wcat(c.skill),0);let r=Math.random()*tot,i=0;
+    for(;i<pool.length;i++){r-=wcat(pool[i].skill);if(r<=0)break}
+    const c=pool[Math.min(i,pool.length-1)];out.push(c);pool=pool.filter(x=>x.key!==c.key)}
+  return out}
+const vtCands=()=>VL.map(v=>({key:'v:'+v.inf,kind:'vt',v,pr:pick(PRON),skill:v.dt?'wdt':v.kof?'wte':'wde'}));
+const ptCands=()=>SENTP.map((s,i)=>({key:'p:'+i,kind:'pt',s,skill:pSkill(s)}));
+function wQs(mode){
+  if(mode==='vp'||mode==='vh'||mode==='vt')return vQs(mode);
+  if(mode==='wp')return wDraw(ptCands(),10).map((c,i)=>wMk(c,i>=4));
+  if(mode==='wv')return wDraw(vtCands(),10).map((c,i)=>wMk(c,i>=4));
+  return shuffle(wDraw(ptCands(),5).concat(wDraw(vtCands(),5))).map(c=>wMk(c,true))}
+
+/* ---------- uitleg bij een fout ---------- */
+function wWhy(q){if(q.kind==='vz')return q.why;const v=q.v,st=v.st,l=/ch$/.test(st)?'ch':st.slice(-1),out=[];
+  out.push(`Stam: haal -en weg van <b>${v.inf}</b>. Dan schrijf je <b>${v.stam}</b>.`);
+  if(q.kind==='vt'){
+    out.push(`’t kofschip: kijk naar de laatste letter van <b>${st}</b>. Dat is de <b>${l}</b>. ${v.kof?`De ${l} zit in ’t kofschip, dus je schrijft <b>-te</b>.`:`De ${l} zit niet in ’t kofschip, dus je schrijft <b>-de</b>.`}`);
+    out.push(q.pr[1]?`Bij ${esc(q.pr[0])} komt er een <b>n</b> achter: <b>${pastF(v,1)}</b>.`:`Bij ${esc(q.pr[0])} blijft het <b>${pastF(v,0)}</b>.`)}
+  else{const s=q.s;
+    if(s.p==='m')out.push('Bij wij, jullie en zij (meer dan één) schrijf je het hele werkwoord.');
+    else if(s.inv)out.push('Staat jij achter het werkwoord? Dan schrijf je alleen de stam, zonder t.');
+    else if(s.p==='g')out.push('Een opdracht of aanwijzing begint met de stam, zonder t.');
+    else if(s.p===1)out.push('Bij ik schrijf je alleen de stam.');
+    else out.push(/t$/.test(v.stam)?'Bij jij en hij komt er een t achter de stam. Eindigt de stam al op een t? Dan komt er geen tweede t bij.':'Bij jij en hij komt er een <b>t</b> achter de stam.');
+    if(/d$/.test(v.stam)&&s.p!=='m')out.push(`Let op: ${v.inf} heeft een d. Die hoor je in het hele werkwoord, dus de stam eindigt op d.`)}
+  return out}
+
+/* ---------- schermen ---------- */
+const fm=(a,b)=>`${a}<span class="e">${b}</span>`;
+const wTable=(head,rows)=>`<table class="wt"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const WL=[
+ {h:'De stam',tip:'Haal -en weg van het werkwoord. Wat overblijft is de stam. Let op de spelling: sommige letters veranderen.',
+  body:()=>wTable(['Werkwoord','Stam'],[['werken','werk'],['spelen','speel'],['leven','leef'],['reizen','reis'],['besteden','besteed'],['hechten','hecht']]),
+  truc:'Zet er ik voor. Ik werk, ik speel, ik leef, ik besteed. Dat is de stam.'},
+ {h:'Tegenwoordige tijd',tip:'Wat je schrijft hangt af van wie het doet.',
+  body:()=>wTable(['Wie','besteden','hechten'],[['ik','besteed','hecht'],['jij, hij, zij, het',fm('besteed','t'),'hecht'],['wij, jullie, zij (meer)','besteden','hechten']]),
+  truc:'Jij en hij: stam + t. Eindigt de stam al op een t, dan komt er geen tweede t bij: hij hecht. Staat jij achter het werkwoord? Dan geen t: Besteed jij veel aandacht? Een opdracht gebruikt ook de stam: Besteed veel aandacht aan je werkstuk.'},
+ {h:'’t kofschip',tip:'Voor de verleden tijd moet je kiezen tussen -te en -de. Haal -en weg van het werkwoord en kijk naar de laatste letter.',
+  body:()=>`<p class="zin"><b>t k f s ch p</b></p>`+wTable(['Werkwoord','Laatste letter','Dus'],[['werken','k','-te'],['hechten','t','-te'],['fietsen','s','-te'],['leven','v','-de'],['spelen','l','-de'],['zwaaien','i','-de']]),
+  truc:'Zit de letter in ’t kofschip (t, k, f, s, ch, p)? Dan schrijf je -te. Zit hij er niet in? Dan schrijf je -de. Bij leven kijk je naar de v van leven, niet naar de f van de stam leef. Daarom: leefde.'},
+ {h:'Verleden tijd',tip:'Stam + te of de. Bij wij, jullie en zij (meer dan één) komt er een n achter.',
+  body:()=>wTable(['Wie','werken','presenteren'],[['ik, jij, hij',fm('werk','te'),fm('presenteer','de')],['wij, jullie, zij (meer)',fm('werk','ten'),fm('presenteer','den')]])+wTable(['Werkwoord','Stam','Verleden tijd'],[['hechten','hecht',fm('hecht','te')],['besteden','besteed',fm('besteed','de')],['zwaaien','zwaai',fm('zwaai','de')]]),
+  truc:'Let op de dubbele letters: ik hechtte (hecht + te), ik besteedde (besteed + de). Dit werkt voor regelmatige werkwoorden. Werkwoorden zoals lopen (liep) en zoeken (zocht) leer je apart.'}
+];
+function wisle(){const t=tbl('ww'),s=t.stars;
+  const steps=[{id:'ontdek',t:'Ontdek',d:'Leer de stam, de t en ’t kofschip',ico:'🔍',open:true,done:t.ontdek},
+   {id:'wp',t:'Tegenwoordige tijd',d:'Vul het werkwoord in de zin in',ico:'✏️',open:true,done:s>=1},
+   {id:'wv',t:'Verleden tijd',d:'Schrijf het werkwoord in de verleden tijd',ico:'⏪',open:s>=1,done:s>=2},
+   {id:'wt',t:'Toets',d:'Een mix, je typt alles zelf',ico:'📝',open:s>=2,done:s>=3}];
+  app.innerHTML=header()+`<button class="btn ghost" data-act="home" style="align-self:flex-start">← Kaart</button>
+  <div class="card ihead" style="background:hsl(25 85% var(--ibg));border-color:hsl(25 70% var(--iline))"><div class="big">${mon('ww',true)}</div>
+  <div><h1>Werkwoorden</h1><p class="muted">Taalland · groep 7 · d, t en dt</p><div class="starsrow">${stars$(s)}</div></div></div>
+  <div class="steps">${steps.map(x=>`<button class="step ${x.open?'':'lock'} ${x.done?'done':''}" data-act="${x.open?'wwstep':'locked2'}" data-s="${x.id}"><span class="ico">${x.open?x.ico:'🔒'}</span><b>${x.t}</b><span class="muted">${x.d}</span><span>${x.done?'✅':''}</span></button>`).join('')}</div>
+  <div class="card"><h3>Hoe goed ken je het al?</h3><div style="margin-top:10px">${wChips()}</div></div>`}
+function wles(){const p=WL[L.step],last=L.step===WL.length-1;
+  app.innerHTML=header()+`<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="wwlstop">✕ Stop</button><span class="muted">${L.step+1} van ${WL.length}</span></div>
+  <div class="card lesson"><h2>${p.h}</h2><p class="tip">${esc(p.tip)}</p>${p.body()}
+  <div class="card" style="width:100%"><p class="tip"><b>Truc:</b> ${esc(p.truc)}</p></div></div>
+  <button class="btn" data-act="wwlnext" style="align-self:flex-end">${last?'Klaar!':'Verder'}</button>`}
+
+function startWW(mode){G={kind:'ww',isl:/^v/.test(mode)?'vd':'ww',mode,qs:wQs(mode),i:0,first:0,correct:0,coins:0,wait:false,val:null,timer:null};G.base=G.qs.length;go('wgame')}
+const blankH='<span class="blank" aria-hidden="true"></span><span class="vh">(invullen)</span>';
+const vzHTML=(q,fill)=>q.tpl.map(t=>typeof t==='string'?esc(t):t.m!=null?`<span class="muted">${esc(t.m)}</span>`:t.b!=null?`<b>${esc(t.b)}</b>`:fill?`<span class="wd s hit">${esc(t.ans)}<span class="vh"> (goed antwoord)</span></span>`:blankH).join(' ');
+const nBlanks=q=>q.tpl?q.tpl.filter(t=>typeof t!=='string'&&t.ans!=null).length:1;
+const inpId=k=>k?'wans'+(k+1):'wans';
+function wgame(){const q=G.qs[G.i];G.val=null;G.wait=false;
+  let zin;
+  if(q.kind==='vz')zin=vzHTML(q,false);
+  else if(q.kind==='vt')zin=`<b>${esc(q.pr[0])}</b> ${blankH} <span class="muted">(${q.v.inf})</span>`;
+  else zin=`${esc(q.s.a)} ${blankH} <span class="muted">(${q.v.inf})</span> ${esc(q.s.b)}`;
+  const lab=q.label||(q.kind==='vt'?'Schrijf het werkwoord in de verleden tijd.':'Schrijf het werkwoord in de tegenwoordige tijd.');
+  const nb=nBlanks(q);
+  const inp=q.typed?Array.from({length:nb},(_,k)=>`<input type="text" id="${inpId(k)}" class="wans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="${nb>1?(k?'Voltooid deelwoord':'Hulpwerkwoord'):'Jouw antwoord'}" placeholder="${nb>1?(k?'voltooid deelwoord':'hebben of zijn'):''}">`).join('')+`<button class="btn" data-act="wwcheck">Controleer</button>`
+    :`<div class="opts">${q.opts.map(o=>`<button class="btn ghost opt" data-act="wwopt" data-v="${esc(o)}">${esc(wdisp(q,o))}</button>`).join('')}</div>`;
+  app.innerHTML=`<div class="game"><div class="gtop"><button class="x" data-act="quit" aria-label="Stoppen">✕</button>
+  <div class="prog"><i style="width:${G.i/G.qs.length*100}%"></i></div><span class="chip">🪙 ${G.coins}</span></div>
+  <div class="card qcard tcard" id="qc"><h2 class="tq">${lab}</h2><p class="zin">${zin}</p>${inp}</div><div id="fb" aria-live="polite"></div></div>`;
+  const el=$('#wans');if(el)try{el.focus()}catch(e){}}
+function wwcheck(){if(G.wait)return;const q=G.qs[G.i];let got;
+  if(q.typed){const vals=[];for(let k=0;k<nBlanks(q);k++)vals.push(norm((($('#'+inpId(k)))||{}).value||''));
+    if(vals.some(x=>!x)){toast('Typ eerst je antwoord');return}got=vals.join(' ')}else got=G.val;
+  if(got==null)return;
+  const ok=got===q.ans;G.wait=true;rec(q.skill,ok);
+  document.querySelectorAll('#qc button,#qc input').forEach(b=>{b.disabled=true});
+  const qc=$('#qc'),fb=$('#fb'),a=wdisp(q,q.ans);
+  if(ok){snd.ok();qc.classList.add('ok');G.correct++;if(!q.retry)G.first++;G.coins+=q.retry?1:2;
+    fb.innerHTML='<p class="okmsg">✓ Goed zo!</p>';setTimeout(wwnext,950)}
+  else{snd.no();qc.classList.add('no');if(G.mode!=='wt'&&G.mode!=='vt'&&!q.retry)G.qs.push(Object.assign({},q,{retry:true}));
+    let full;
+    if(q.kind==='vz')full=vzHTML(q,true);
+    else{const hit=`<span class="wd s hit">${esc(a)}<span class="vh"> (goed antwoord)</span></span>`;
+      full=q.kind==='vt'?`${esc(q.pr[0])} ${hit} <span class="muted">(${q.v.inf})</span>`:`${esc(q.s.a)} ${hit} ${esc(q.s.b)}`}
+    fb.innerHTML=`<div class="card fb"><h3>Bijna! Kijk maar:</h3><p class="words ws">${full}</p>
+    ${q.typed?`<p>Jij schreef: <b>${esc(got)}</b></p>`:''}<ul class="strat">${wWhy(q).map(x=>`<li>${x}</li>`).join('')}</ul>
+    <button class="btn teal" data-act="wwnext">Ik snap het</button></div>`}}
+function wwnext(){G.i++;if(G.i>=G.qs.length)finishWW();else wgame()}
+function finishWW(){const p=P(),m=G.mode,isl=G.isl||'ww',t=tbl(isl);let need,lvl,score;
+  if(m==='wp'||m==='wv'||m==='vp'||m==='vh'){need=7;score=G.first;lvl=(m==='wp'||m==='vp')?1:2}else{need=8;score=G.correct;lvl=3}
+  const pass=score>=need;let newStar=false,bonus=0;
+  if(pass){if(t.stars<lvl){t.stars=lvl;newStar=true;bonus=10}else bonus=3}
+  p.coins+=G.coins+bonus;save();
+  S.res={m,n:isl,pass,need,score,base:G.base,coins:G.coins,bonus,newStar};
+  if(pass){snd.win();setTimeout(confetti,100)}go('result')}
+
+/* ---------- Taalland: voltooide tijd (voltooid deelwoord, hebben of zijn, had en was) ---------- */
+MON.vd='🦋';
+VL.forEach(v=>{v.noge=/^(be|ver|ont|her|er)/.test(v.inf)});
+const VPFX=v=>v.inf.match(/^(be|ver|ont|her|er)/)[1];
+const partF=v=>{const L=v.kof?'t':'d';return(v.noge?'':'ge')+v.stam+(v.stam.endsWith(L)?'':L)};
+const AUX={h:{pr:{1:'heb',2:'hebt',3:'heeft',m:'hebben'},pa:{1:'had',2:'had',3:'had',m:'hadden'}},z:{pr:{1:'ben',2:'bent',3:'is',m:'zijn'},pa:{1:'was',2:'was',3:'was',m:'waren'}}};
+const auxF=(x,p,past)=>AUX[x][past?'pa':'pr'][p];
+/* s = onderwerp, p = persoon (1, 2, 3 of m), m = rest van de zin, x = h (hebben) of z (zijn). Alleen regelmatige werkwoorden. */
+const SENTD=[
+ {s:'Dilan',p:3,m:'informatie in de bibliotheek',v:'verzamelen',x:'h'},
+ {s:'Mijn vader',p:3,m:'altijd in een ziekenhuis',v:'werken',x:'h'},
+ {s:'Wij',p:'m',m:'de hele middag buiten',v:'spelen',x:'h'},
+ {s:'Mijn tante',p:3,m:'naar Zwolle',v:'verhuizen',x:'z'},
+ {s:'Het vliegtuig',p:3,m:'op tijd',v:'landen',x:'z'},
+ {s:'De toeristen',p:'m',m:'met de trein naar Parijs',v:'reizen',x:'z'},
+ {s:'De hond',p:3,m:'naar huis',v:'rennen',x:'z'},
+ {s:'Ik',p:1,m:'mijn tanden',v:'poetsen',x:'h'},
+ {s:'Oma',p:3,m:'soep',v:'koken',x:'h'},
+ {s:'Jij',p:2,m:'goed op de bus',v:'wachten',x:'h'},
+ {s:'Sam',p:3,m:'vandaag op school',v:'trakteren',x:'h'},
+ {s:'De kinderen',p:'m',m:'naar de juf',v:'zwaaien',x:'h'},
+ {s:'Wij',p:'m',m:'ons werkstuk voor de klas',v:'presenteren',x:'h'},
+ {s:'De juf',p:3,m:'veel waarde aan netjes werken',v:'hechten',x:'h'},
+ {s:'Jullie',p:'m',m:'een hut in het bos',v:'bouwen',x:'h'},
+ {s:'Tim',p:3,m:'drie keer',v:'scoren',x:'h'},
+ {s:'Ik',p:1,m:'mijn zusje een cadeau',v:'beloven',x:'h'},
+ {s:'Mijn zus',p:3,m:'een mooi landschap',v:'schilderen',x:'h'},
+ {s:'De brandweer',p:3,m:'de poes uit de boom',v:'redden',x:'h'},
+ {s:'Jij',p:2,m:'je kaartjes met Tim',v:'ruilen',x:'h'},
+ {s:'Ik',p:1,m:'in Utrecht',v:'wonen',x:'h'},
+ {s:'Mijn moeder',p:3,m:'haar eigen haar',v:'knippen',x:'h'},
+ {s:'Het meisje',p:3,m:'een geheim',v:'ontdekken',x:'h'},
+ {s:'Opa',p:3,m:'een grappig verhaal',v:'vertellen',x:'h'},
+ {s:'De leerlingen',p:'m',m:'goed op de vraag',v:'antwoorden',x:'h'},
+ {s:'Mijn buurman',p:3,m:'altijd vriendelijk',v:'groeten',x:'h'},
+ {s:'De chauffeur',p:3,m:'bij het stoplicht',v:'stoppen',x:'h'},
+ {s:'Wij',p:'m',m:'de hele avond',v:'dansen',x:'h'},
+ {s:'Jij',p:2,m:'heel zacht',v:'fluisteren',x:'h'},
+ {s:'Ik',p:1,m:'een briefje op de deur',v:'plakken',x:'h'},
+ {s:'Mijn broer',p:3,m:'in de tuin',v:'voetballen',x:'h'},
+ {s:'Wij',p:'m',m:'onze buurvrouw',v:'feliciteren',x:'h'},
+ {s:'De juf',p:3,m:'op de deur',v:'kloppen',x:'h'},
+ {s:'Mijn opa',p:3,m:'lang in Spanje',v:'leven',x:'h'},
+ {s:'De monteur',p:3,m:'de fiets',v:'repareren',x:'h'}
+].filter(s=>{const ok=!!VB[s.v];if(!ok&&window.console)console.warn('Onbekend werkwoord '+s.v);return ok});
+
+Object.assign(WSK,{wdwt:'Voltooid deelwoord met -t',wdwd:'Voltooid deelwoord met -d',wnoge:'Zonder ge- (be-, ver-, ont-)',whz:'Hebben of zijn',wvvt:'Voltooid verleden tijd'});
+const WORD2=['wdwt','wdwd','wnoge','whz','wvvt'];
+const wChips2=()=>`<div class="mini t">${WORD2.map(c=>{const k=sk()[c];return `<span class="${skillCls(c)}">${WSK[c]}${k&&k.seen?` ${Math.round(k.ok/k.seen*100)}%`:''}</span>`}).join('')}</div>`;
+const vdStats=()=>`<div class="card"><h2>Taalland · voltooide tijd</h2><p class="muted" style="margin:6px 0 10px">Percentage goed per onderdeel.</p>${wChips2()}</div>`;
+const pSk=v=>v.noge?'wnoge':v.kof?'wdwt':'wdwd';
+
+/* ---------- uitleg bij een fout ---------- */
+function vWhyPart(v){const st=v.st,l=/ch$/.test(st)?'ch':st.slice(-1),L=v.kof?'t':'d',out=[];
+  out.push(`Stam: haal -en weg van <b>${v.inf}</b>. Dan schrijf je <b>${v.stam}</b>.`);
+  out.push(`’t kofschip: de laatste letter van <b>${st}</b> is de <b>${l}</b>. ${v.kof?'Die zit in ’t kofschip, dus het voltooid deelwoord eindigt op <b>-t</b>.':'Die zit er niet in, dus het voltooid deelwoord eindigt op <b>-d</b>.'}`);
+  out.push(v.noge?`Het werkwoord begint met <b>${VPFX(v)}-</b>, dus er komt <b>geen ge-</b> voor.`:'Zet <b>ge-</b> voor de stam.');
+  if(v.stam.endsWith(L))out.push(`De stam eindigt al op een ${L}, dus er komt niet nog een ${L} bij.`);
+  out.push(`Dus: <b>${partF(v)}</b>.`);return out}
+function vWhyAux(s,v,past){const f=auxF(s.x,s.p,past);
+  return [s.x==='z'?`<b>${v.inf}</b> gaat over een verplaatsing of een verandering, dus je gebruikt <b>zijn</b>.`:`Bij <b>${v.inf}</b> gebruik je <b>hebben</b>.`,
+    `In deze zin hoort ${past?'de verleden tijd (had of was)':'de tegenwoordige tijd (heb, heeft, ben of is)'}: <b>${f}</b>.`]}
+
+/* ---------- vragen ---------- */
+function vMk(c,type,typed){const s=c.s,v=c.v,past=c.past,part=partF(v),aux=auxF(s.x,s.p,past),L=v.kof?'d':'t';
+  const m=s.m?s.m:'',tail={m:`(${v.inf})`};
+  if(type==='dw'){const aux2=auxF(s.x,s.p,past);
+    const alt=(v.noge?'':'ge')+v.stam+(v.stam.endsWith(L)?'':L);
+    const cands=[alt,v.noge?'ge'+part:part.slice(2),pastF(v,0),v.stam];
+    return{kind:'vz',tpl:[`${s.s} ${aux2} ${m}`.replace(/\s+$/,''),{ans:part},tail],ans:part,skill:c.skill,typed,v,
+      label:'Schrijf het voltooid deelwoord.',opts:typed?null:wOpts(part,cands),why:vWhyPart(v)}}
+  if(type==='scaf'){
+    return{kind:'vz',tpl:[s.s,{ans:aux},m,{b:part}],ans:aux,skill:c.skill,typed:false,v,
+      label:`Welk hulpwerkwoord past? Vul hebben of zijn in de ${past?'verleden':'tegenwoordige'} tijd in.`,
+      opts:wOpts(aux,[auxF(s.x,s.p,!past),auxF(s.x==='h'?'z':'h',s.p,past)]),why:vWhyAux(s,v,past)}}
+  return{kind:'vz',tpl:[s.s,{ans:aux},m,{ans:part},tail],ans:aux+' '+part,skill:c.skill,typed:true,v,
+    label:`Schrijf het werkwoord in de voltooid ${past?'verleden':'tegenwoordige'} tijd.`,why:vWhyAux(s,v,past).concat(vWhyPart(v))}}
+const vCands=mode=>SENTD.map((s,i)=>{const v=VB[s.v],past=mode==='vp'?Math.random()<.3:Math.random()<.5;
+  return{key:'s:'+i,s,v,past,skill:mode==='vp'?pSk(v):past?'wvvt':s.x==='z'?'whz':pSk(v)}});
+function vQs(mode){
+  if(mode==='vp')return wDraw(vCands('vp'),10).map((c,i)=>vMk(c,'dw',i>=4));
+  if(mode==='vh')return wDraw(vCands('vh'),10).map((c,i)=>i<4?vMk(c,'scaf',false):vMk(c,'two',true));
+  const a=wDraw(vCands('vp'),3),used=new Set(a.map(c=>c.key)),b=wDraw(vCands('vh').filter(c=>!used.has(c.key)),7);
+  return shuffle(a.map(c=>vMk(c,'dw',true)).concat(b.map(c=>vMk(c,'two',true))))}
+
+/* ---------- schermen ---------- */
+const VLP=[
+ {h:'Het voltooid deelwoord',tip:'Zet ge- voor de stam. Daarna kies je met ’t kofschip tussen -t en -d. Kijk naar de laatste letter van het werkwoord zonder -en.',
+  body:()=>wTable(['Werkwoord','Stam','Voltooid deelwoord'],[['werken','werk',fm('gewerk','t')],['hechten','hecht','gehecht'],['spelen','speel',fm('gespeel','d')],['leven','leef',fm('geleef','d')],['landen','land','geland'],['koken','kook',fm('gekook','t')]]),
+  truc:'Zit de letter in ’t kofschip (t, k, f, s, ch, p)? Dan eindigt het woord op -t. Anders op -d. Eindigt de stam al op een t of d, dan komt er niet nog een bij: gehecht, geland.'},
+ {h:'Geen ge-',tip:'Begint het werkwoord met be-, ver-, ont- of her-? Dan komt er geen ge- voor.',
+  body:()=>wTable(['Werkwoord','Voltooid deelwoord'],[['besteden','besteed'],['verzamelen','verzameld'],['ontdekken','ontdekt'],['vertellen','verteld'],['beloven','beloofd']]),
+  truc:'Alleen de t of d achteraan blijft over. Bij presenteren is er wel een ge-, want daar staat geen be-, ver-, ont- of her- voor: gepresenteerd.'},
+ {h:'Hebben of zijn',tip:'Bij de meeste werkwoorden gebruik je hebben. Gaat het werkwoord over een verplaatsing of een verandering, dan gebruik je meestal zijn.',
+  body:()=>wTable(['Hebben','Zijn'],[['Ik heb gewerkt.','Ik ben verhuisd.'],['Zij heeft gelachen.','Het vliegtuig is geland.'],['Wij hebben gespeeld.','De hond is naar huis gerend.']]),
+  truc:'Kun je er naar ergens of van ergens bij zeggen (naar Zwolle verhuisd, op tijd geland)? Dan is het vaak zijn. Bij werken, spelen, lachen en koken gebruik je hebben.'},
+ {h:'Twee voltooide tijden',tip:'Voltooid tegenwoordige tijd: heb, heeft, hebben of ben, is, zijn plus het voltooid deelwoord. Voltooid verleden tijd: had, hadden of was, waren plus het voltooid deelwoord.',
+  body:()=>wTable(['','Tegenwoordig','Verleden'],[['ik','ik heb gewerkt','ik had gewerkt'],['hij','hij heeft gewerkt','hij had gewerkt'],['wij','wij hebben gewerkt','wij hadden gewerkt'],['hij','hij is verhuisd','hij was verhuisd'],['zij (meer)','zij zijn verhuisd','zij waren verhuisd']]),
+  truc:'Zet eerst hebben of zijn in de goede tijd, schrijf dan het voltooid deelwoord. Het voltooid deelwoord staat vaak aan het eind van de zin: Mijn tante is naar Zwolle verhuisd.'}
+];
+function visle(){const t=tbl('vd'),s=t.stars;
+  const steps=[{id:'ontdek',t:'Ontdek',d:'Leer het voltooid deelwoord en hebben of zijn',ico:'🔍',open:true,done:t.ontdek},
+   {id:'vp',t:'Voltooid deelwoord',d:'Schrijf het deelwoord in de zin',ico:'✏️',open:true,done:s>=1},
+   {id:'vh',t:'Voltooide tijden',d:'Hebben of zijn, heb of had',ico:'⏳',open:s>=1,done:s>=2},
+   {id:'vt',t:'Toets',d:'Een mix, je typt alles zelf',ico:'📝',open:s>=2,done:s>=3}];
+  app.innerHTML=header()+`<button class="btn ghost" data-act="home" style="align-self:flex-start">← Kaart</button>
+  <div class="card ihead" style="background:hsl(150 70% var(--ibg));border-color:hsl(150 55% var(--iline))"><div class="big">${mon('vd',true)}</div>
+  <div><h1>Voltooide tijd</h1><p class="muted">Taalland · groep 7 en 8 · gewerkt, is verhuisd</p><div class="starsrow">${stars$(s)}</div></div></div>
+  <div class="steps">${steps.map(x=>`<button class="step ${x.open?'':'lock'} ${x.done?'done':''}" data-act="${x.open?'vstep':'locked2'}" data-s="${x.id}"><span class="ico">${x.open?x.ico:'🔒'}</span><b>${x.t}</b><span class="muted">${x.d}</span><span>${x.done?'✅':''}</span></button>`).join('')}</div>
+  <div class="card"><h3>Hoe goed ken je het al?</h3><div style="margin-top:10px">${wChips2()}</div></div>`}
+function vles(){const p=VLP[L.step],last=L.step===VLP.length-1;
+  app.innerHTML=header()+`<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="vlstop">✕ Stop</button><span class="muted">${L.step+1} van ${VLP.length}</span></div>
+  <div class="card lesson"><h2>${p.h}</h2><p class="tip">${esc(p.tip)}</p>${p.body()}
+  <div class="card" style="width:100%"><p class="tip"><b>Truc:</b> ${esc(p.truc)}</p></div></div>
+  <button class="btn" data-act="vlnext" style="align-self:flex-end">${last?'Klaar!':'Verder'}</button>`}
+
 /* ---------- acties ---------- */
 const ACT={
   av(d,b){S.av=d.a;document.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('on',x===b))},
@@ -733,6 +1043,26 @@ Object.assign(ACT,{
   wopt(d){if(G.wait)return;G.val=G.qs[G.i].kind==='dict'?+d.v:d.v;tcheck()},
   tnext(){tnext()}
 });
+/* acties Werkwoorden */
+const _isle2=ACT.isle,_again2=ACT.again,_quit2=ACT.quit;
+Object.assign(ACT,{
+  isle(d){d.n==='ww'?go('wisle'):d.n==='vd'?go('visle'):_isle2(d)},
+  again(d){d.n==='ww'||d.n==='vd'?startWW(d.m):_again2(d)},
+  quit(){if(G&&G.kind==='ww'){const i=G.isl;G=null;go(i==='vd'?'visle':'wisle')}else _quit2()},
+  vstep(d){if(d.s==='ontdek'){L={step:0};go('vles')}else startWW(d.s)},
+  vlnext(){if(L.step<VLP.length-1){L.step++;vles();window.scrollTo(0,0)}else{const t=tbl('vd');if(!t.ontdek){t.ontdek=true;P().coins+=5;save();toast('+5 munten')}go('visle')}},
+  vlstop(){go('visle')},
+  grp(d){DB.grp=d.g;save();go('home')},
+  wwstep(d){if(d.s==='ontdek'){L={step:0};go('wles')}else startWW(d.s)},
+  wwlnext(){if(L.step<WL.length-1){L.step++;wles();window.scrollTo(0,0)}else{const t=tbl('ww');if(!t.ontdek){t.ontdek=true;P().coins+=5;save();toast('+5 munten')}go('wisle')}},
+  wwlstop(){go('wisle')},
+  wwopt(d){if(G.wait)return;G.val=d.v;wwcheck()},
+  wwcheck(){wwcheck()},
+  wwnext(){wwnext()}
+});
+document.addEventListener('keydown',e=>{if(S.screen!=='wgame'||!G||e.key!=='Enter')return;
+  if(!G.wait){const a=document.activeElement;if(a&&a.id==='wans'&&$('#wans2'))$('#wans2').focus();else if(a&&(a.id==='wans'||a.id==='wans2'))wwcheck()}
+  else if($('[data-act=wwnext]'))wwnext()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=ACT[b.dataset.act];if(f){f(b.dataset,b);if(S.screen!=='game'||b.dataset.act==='quit')save()}});
 document.addEventListener('keydown',e=>{if(S.screen!=='game'||!G)return;
   if(/^[0-9]$/.test(e.key)&&document.activeElement.tagName!=='INPUT')key(e.key);
