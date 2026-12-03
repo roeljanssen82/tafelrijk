@@ -266,7 +266,9 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dstr(d)}
 const liveStreak=()=>{const p=P();return(p.last===today()||p.last===yesterday())?p.streak:0};
 const tbl=n=>P().tables[n]||(P().tables[n]={ontdek:false,stars:0});
 const stars=n=>(P().tables[n]||{}).stars||0;
-const unlocked=n=>{const i=ORDER.indexOf(n);return DB.unlockAll||i===0||stars(ORDER[i-1])>=1};
+/* Alle tafels staan open. 'reached' is de oude volgorde en bepaalt alleen de tip 'Hier ben je' en welke tafels in de dagmissie komen. */
+const unlocked=n=>true;
+const reached=n=>{const i=ORDER.indexOf(n);return i===0||stars(ORDER[i-1])>=1||[1,2,3,4,5,6,7,8,9,10].some(k=>{const f=P().facts[fk(n,k)];return f&&f.seen})};
 const fk=(a,b)=>a<b?a+','+b:b+','+a;
 const fact=(a,b)=>P().facts[fk(a,b)]||(P().facts[fk(a,b)]={box:0,seen:0,ok:0,ms:0});
 const weight=f=>1+(4-f.box)*1.5+(f.seen===0?2:0);
@@ -367,14 +369,14 @@ function welcome(){const names=Object.keys(DB.players);
    naam, sub (vak en groep), icon, stars()/max voor de voortgang en html() met de eilanden. */
 const GROUPS=[
   {id:'rekenrijk',naam:'Rekenrijk',sub:'Tafels groep 4',icon:'🔢',stars:()=>ORDER.reduce((t,n)=>t+stars(n),0),max:ORDER.length*3,
-   html(){const done=P().daily===today(),next=ORDER.find(n=>unlocked(n)&&stars(n)<3);
+   html(){const done=P().daily===today(),next=ORDER.find(n=>reached(n)&&stars(n)<3);
     return `<section class="card daily"><div><h2>Dagmissie</h2><p>${done?'Gedaan voor vandaag! Je kunt nog een keer oefenen.':'Tien sommen die jij nog even moet oefenen. Elke dag een beetje werkt het best.'}</p></div>
     <button class="btn" data-act="daily">${done?'Nog een keer':'Start'}</button></section>
     <div class="isles">${ORDER.map(n=>{const u=unlocked(n);
       return `<button class="isle ${u?'':'lock'}" style="--n:${n}" data-act="${u?'isle':'locked'}" data-n="${n}" aria-label="Tafel van ${n}${u?'':', nog dicht'}">
       ${n===next?'<span class="tag">Hier ben je</span>':''}${mon(n)}<b>× ${n}</b>
       <span class="starsrow">${u?stars$(stars(n)):'🔒'}</span></button>`}).join('')}</div>
-    <p class="muted">De volgorde loopt van makkelijk naar moeilijk. Haal een ster om het volgende eiland te openen.</p>`}},
+    <p class="muted">De volgorde loopt van makkelijk naar moeilijk. Alle tafels staan open. Begin waar je wilt.</p>`}},
   {id:'taalland',naam:'Taalland',sub:'Grammatica groep 7',icon:'🦉',stars:()=>stars('taal')+stars('ww')+stars('vd'),max:9,
    html(){return `<div class="isles"><button class="isle" style="--n:7.5" data-act="isle" data-n="taal" aria-label="Taalland, grammatica groep 7">${mon('taal')}<b>Taal</b><small>Grammatica groep 7</small><span class="starsrow">${stars$(stars('taal'))}</span></button>
     <button class="isle" style="--n:4.5" data-act="isle" data-n="ww" aria-label="Werkwoorden, tegenwoordige en verleden tijd">${mon('ww')}<b>Werkwoorden</b><small>d, t en dt</small><span class="starsrow">${stars$(stars('ww'))}</span></button>
@@ -392,8 +394,8 @@ function home(){const cur=GROUPS.find(g=>g.id===DB.grp)||GROUPS[0];
 function isle(){const n=S.n,t=tbl(n),s=t.stars;
   const steps=[{id:'ontdek',t:'Ontdek',d:'Zie hoe de tafel werkt',ico:'🔍',open:true,done:t.ontdek},
    {id:'oefen',t:'Oefenen',d:'Met hulp, zonder tijd',ico:'🧩',open:true,done:s>=1},
-   {id:'flits',t:'Flitsen',d:'Snel antwoorden',ico:'⚡',open:s>=1,done:s>=2},
-   {id:'baas',t:'Baas',d:'Mix van sommen',ico:'👑',open:s>=2,done:s>=3}];
+   {id:'flits',t:'Flitsen',d:'Snel antwoorden',ico:'⚡',open:true,done:s>=2},
+   {id:'baas',t:'Baas',d:'Mix van sommen',ico:'👑',open:true,done:s>=3}];
   app.innerHTML=header()+`<button class="btn ghost" data-act="home" style="align-self:flex-start">← Kaart</button>
   <div class="card ihead" style="background:hsl(${n*36} 80% var(--ibg));border-color:hsl(${n*36} 65% var(--iline))"><div class="big">${mon(n,true)}</div>
   <div><h1>Tafel van ${n}</h1><div class="starsrow">${stars$(s)}</div></div></div>
@@ -432,7 +434,7 @@ function mk(a,b,type){const p=a*b;
 /* "Tafel van n" = k × n (k groepjes van n). swap = kans op de omkeersom n × k. */
 function tableQs(n,count,types,swap){const ks=wsample([1,2,3,4,5,6,7,8,9,10],k=>weight(fact(n,k)),count);
   return ks.map((k,i)=>{const sw=Math.random()<swap;return mk(sw?n:k,sw?k:n,types[i%types.length])})}
-function dailyQs(){const tabs=ORDER.filter(unlocked),fs=[];
+function dailyQs(){const tabs=ORDER.filter(reached),fs=[];
   tabs.forEach(n=>{for(let k=1;k<=10;k++)if(n<=k||!tabs.includes(k))fs.push([n,k])});
   const seen=new Set(),uniq=fs.filter(([a,b])=>{const key=fk(a,b);if(seen.has(key))return false;seen.add(key);return true});
   return wsample(uniq,([a,b])=>weight(fact(a,b)),10).map(([a,b])=>{const f=fact(a,b);
@@ -522,7 +524,6 @@ function parents(){const p=P();
   ${vdStats()}
   ${citoStats()}
   <div class="card"><h3>Instellingen</h3><div class="row" style="margin-top:10px">
-  <button class="btn ghost" data-act="unlock">${DB.unlockAll?'Eilanden weer op volgorde':'Alle eilanden openen'}</button>
   <button class="btn ghost" data-act="switch">Andere speler</button>
   <button class="btn ghost" data-act="reset" id="rs">Wis voortgang</button></div></div>
   <div class="card"><h3>Zo is het opgebouwd</h3><ul>
